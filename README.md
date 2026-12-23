@@ -59,3 +59,5 @@ Built with [three.js](https://threejs.org) (MIT), [three-mesh-bvh](https://githu
 ## On phones
 
 Phones and tablets load their own version: a line drawing that builds itself while the parts arrive, smaller textures, pictures and light data (`tex/m`, `assets/m`, `gi/m`), lighter shading, fewer drawn objects, and touch controls. Models far from the screen give their graphics memory back. After the first visit, `sw.js` keeps the files on the phone so the next visit opens at once. When files change, raise the `?v=` number everywhere it appears so phones fetch the new ones.
+
+On a phone the site first asks for a language (English, French or Arabic), then explains how to move. The translations are in `lang/`; the choice is remembered and can be changed at the bottom of the Projects menu. Arabic is set in Alexandria (SIL Open Font License, `fonts/Alexandria-OFL.txt`).

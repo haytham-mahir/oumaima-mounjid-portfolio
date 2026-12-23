@@ -7,5 +7,5 @@ self.addEventListener('fetch', (e) => {
   const keep = (r) => { if (r.ok && r.status === 200) { const c = r.clone(); e.waitUntil(caches.open(V).then((s) => s.put(q, c)).catch(() => {})); } return r; };
   const mine = () => caches.open(V).then((s) => s.match(q));
   if (q.mode === 'navigate') e.respondWith(fetch(q).then(keep).catch(() => mine().then((r) => r || Response.error())));
-  else if (/\/(assets|tex|gi|vendor|fonts|js|css)\//.test(u.pathname)) e.respondWith(mine().then((r) => r || fetch(q).then(keep)));
+  else if (/\/(assets|tex|gi|vendor|fonts|js|css|lang)\//.test(u.pathname)) e.respondWith(mine().then((r) => r || fetch(q).then(keep)));
 });
