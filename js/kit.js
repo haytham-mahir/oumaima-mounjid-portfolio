@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
+// phones get their own files (smaller pictures, textures and light data) and a lighter surface shader
+export const PHONE = matchMedia('(pointer:coarse)').matches || /[?&]low\b/.test(location.search);
+export const pic = (u) => PHONE ? u.replace('assets/', 'assets/m/') : u;
 const C = (h) => new THREE.Color(h);
 export const U = {
   fill: { value: -10 },          // height (m) up to which the drawing has become a building
@@ -37,7 +40,10 @@ const KIND = {
 };
 const ALIAS = { stucco: 'render', concrete: 'concrete', wood: 'wood', deck: 'deck', pave: 'pave', grass: 'grass', marble: 'marble', plaster: 'plaster', oak: 'oak', terrazzo: 'terrazzo', terracotta: 'terracotta', fabric: 'fabric', leather: 'leather' };
 const TL = new THREE.TextureLoader(), sets = {};
-const texset = (n) => sets[n] ||= ['a', 'n'].map((k) => { const t = TL.load(`tex/${n}_${k}.webp`); if (k === 'a') t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; });
+// on phones surfaces start as a flat tone and the textures follow once the first picture is up
+const wait = []; let flow = false; const pull = (f) => { flow ? f() : wait.push(f); }; export const startTextures = () => { flow = true; wait.splice(0).forEach((f) => f()); };
+const late = (u, k) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = k === 'a' ? '#bbbbbb' : '#8080c0'; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.needsUpdate = true; pull(() => { const i = new Image(); i.onload = () => { t.dispose(); t.source = new THREE.Source(i); t.needsUpdate = true; }; i.src = u; }); return t; };
+const texset = (n) => sets[n] ||= ['a', 'n'].map((k) => { const t = PHONE ? late(`tex/m/${n}_${k}.webp`, k) : TL.load(`tex/${n}_${k}.webp`); if (k === 'a') t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = PHONE ? 3 : 8; return t; });
 Object.assign(U, { lamp: { value: 0 }, lampC: { value: C('#ffc890') }, vol: { value: 0 }, volS: { value: null }, volL: { value: null }, vMin: { value: new THREE.Vector3() }, vSize: { value: new THREE.Vector3(1, 1, 1) }, vInv: { value: new THREE.Matrix4() }, vCell: { value: .3 } });
 { const mk = () => { const t = new THREE.Data3DTexture(new Uint8Array([128, 128, 128, 128]), 1, 1, 1); t.needsUpdate = true; return t; }; U.volS.value = mk(); U.volL.value = mk(); }
 const GI = `
@@ -69,8 +75,8 @@ export function mat(kind, color, o = {}) {
         {vec3 c=diffuseColor.rgb;float ht=0.,bk=0.,rg=-1.;vec3 em=vec3(0.);
         ${(KIND[kind] || '').replace('GLOW', glow.toFixed(2))}
         ${set ? `vec3 an=abs(vNL);int ax=an.y>an.x&&an.y>an.z?1:(an.x>an.z?0:2);vec2 t=ax==1?vL.xz:(ax==0?vL.zy:vL.xy);int g=int(vG+.5);if((ax==1&&g==2)||(ax==0&&g==1)||(ax==2&&g==1))t=t.yx;
-          uv_=t/${per.toFixed(3)};vec3 ta=texture2D(uTA,uv_).rgb;${/grass|render|pave/.test(ALIAS[kind]) ? 'float fd2=smoothstep(7.,34.,length(vViewPosition));if(fd2>0.)ta=mix(ta,mix(vec3(.5),texture2D(uTA,mat2(.8,.6,-.6,.8)*uv_*.173).rgb,.55)*(.75+.5*vn(vL*.11)),fd2);' : ''}tn_=texture2D(uTN,uv_).rgb;float mac=.88+.24*vn(vL*.42+3.);c*=ta*2.*mac;rg=clamp(tn_.b*${rough.toFixed(2)},.05,1.);
-          ${stain ? `float st=fbm(vec3(vL.x*2.6,vL.y*.22,vL.z*2.6));c*=1.-${stain.toFixed(2)}*smoothstep(.48,.78,st)*(1.-an.y);c*=mix(1.-${stain.toFixed(2)},1.,smoothstep(-.3,.5,vW.y+.4*vn(vL*2.)));` : ''}` : ''}
+          uv_=t/${per.toFixed(3)};vec3 ta=texture2D(uTA,uv_).rgb;${/grass|render|pave/.test(ALIAS[kind]) ? `float fd2=smoothstep(7.,34.,length(vViewPosition));if(fd2>0.)ta=mix(ta,mix(vec3(.5),texture2D(uTA,mat2(.8,.6,-.6,.8)*uv_*.173).rgb,.55)${PHONE ? '' : '*(.75+.5*vn(vL*.11))'},fd2);` : ''}tn_=texture2D(uTN,uv_).rgb;float mac=${PHONE ? '1.' : '.88+.24*vn(vL*.42+3.)'};c*=ta*2.*mac;rg=clamp(tn_.b*${rough.toFixed(2)},.05,1.);
+          ${stain && PHONE ? `c*=mix(1.-${stain.toFixed(2)},1.,smoothstep(-.3,.6,vW.y));` : stain ? `float st=fbm(vec3(vL.x*2.6,vL.y*.22,vL.z*2.6));c*=1.-${stain.toFixed(2)}*smoothstep(.48,.78,st)*(1.-an.y);c*=mix(1.-${stain.toFixed(2)},1.,smoothstep(-.3,.5,vW.y+.4*vn(vL*2.)));` : ''}` : ''}
         ${tex ? `vec3 an=abs(vNW);vec2 tuv=an.y>.6?vL.xz:vec2(an.x>an.z?vL.z:vL.x,vL.y);vec3 tx=texture2D(uTex,tuv*${(1 / scale).toFixed(4)}).rgb;c*=tx*1.25;ht+=dot(tx,vec3(.33))*${(bumpTex || .012).toFixed(4)};bk=1.;` : ''}
         diffuseColor.rgb=c;ht_=ht;bk_=bk;rg_=rg;em_=em;}
         ${kind === 'glass' ? 'float fr_=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);diffuseColor.a=mix(diffuseColor.a,.8,fr_);' : ''}`)
@@ -84,7 +90,7 @@ export function mat(kind, color, o = {}) {
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
         #if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
         {vec3 wn=inverseTransformDirection(normal,viewMatrix),wg=inverseTransformDirection(gn_,viewMatrix);float in_;vec2 g=giAt(vW+wg*.02,wn,in_);float op=.5+.5*wn.y+.10*(.5-.5*wn.y);float vis=mix(1.,clamp(g.x/max(op,.12),0.,1.25),in_);
-        vec3 rd=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float i2;vec2 r=giAt(vW+wg*.12,rd,i2);float vr=mix(1.,clamp(r.x*1.5-.04,0.,1.),in_);
+        vec3 rd=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);${PHONE ? 'vec2 r=g;' : 'float i2;vec2 r=giAt(vW+wg*.12,rd,i2);'}float vr=mix(1.,clamp(r.x*1.5-.04,0.,1.),in_);
         iblIrradiance=mix(vec3(dot(iblIrradiance,vec3(.3,.59,.11))),iblIrradiance,.5)*vis;radiance*=vr;vec3 lc=uLampC*uLamp;iblIrradiance+=lc*g.y*in_*PI;radiance+=lc*r.y*in_*(.35+.65*material.roughness);}
         #endif`)
       .replace('#include <tonemapping_fragment>', `
@@ -256,7 +262,7 @@ export function shrubs(list, color = '#3f6a35', type = 'big') { // [x,z,size,y?]
 }
 // ground plane that carries the original drawing while in ink, and becomes `m` once built
 export function sheet(url, w, h, cx, cz, rot = 0, y = .015) {
-  const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.TextureLoader().load(pic(url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.ShaderMaterial({
     uniforms: { t: { value: t }, uFill: U.fill, uInk: U.ink, uPaper: U.paper, uDraw: U.draw }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -268,7 +274,7 @@ export function sheet(url, w, h, cx, cz, rot = 0, y = .015) {
 export function ground(kind, color, r = 260, y = -.03) {
   const g = new THREE.CircleGeometry(r, 48); g.rotateX(-Math.PI / 2); const p = new THREE.Mesh(g, mat(kind, color, { nopoche: true, clippingPlanes: null })); p.position.y = y; p.receiveShadow = true; p.name = 'ground'; return p;
 }
-export const texture = (u) => { const t = new THREE.TextureLoader().load(u); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; return t; };
+export const texture = (u) => { const t = new THREE.TextureLoader().load(pic(u)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; return t; };
 
 // ---------- sun & sky ----------
 export function solar(lat, lon, tz, day, hour) {

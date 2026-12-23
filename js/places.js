@@ -1,11 +1,11 @@
 // Ouidah master plan, Palais Jamai roof trees, material board, and photographs you can lean into.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js?v=6';
-import { sector } from './cotonou.js?v=6';
-import { Fx } from './props.js?v=6';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture, pic } from './kit.js?v=7';
+import { sector } from './cotonou.js?v=7';
+import { Fx } from './props.js?v=7';
 
 export async function buildOuidah() {
   reseed(9); const plan = await fetch(new URL('./ouidah-plan.json', import.meta.url)).then((r) => r.json());
-  const s = .34, O = (x, y) => [(x - 1000) * s, (y - 560) * s]; const map = new THREE.TextureLoader().load('assets/ouidah-plan.webp'); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
+  const s = .34, O = (x, y) => [(x - 1000) * s, (y - 560) * s]; const map = new THREE.TextureLoader().load(pic('assets/ouidah-plan.webp')); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
   const pm = (o = {}) => mat('plain', '#ffffff', { map, nopoche: true, roughness: .95, ...o });
   const M = { wall: mat('stucco', '#c98a5e'), grey: mat('concrete', '#8d9095'), white: mat('concrete', '#e4e1da'), sand: mat('stucco', '#d8cdb8'), ring: mat('concrete', '#d6d1c6'), arch: mat('stucco', '#c9a07a'), wood: mat('wood', '#7a5a3c') };
   const k = new Kit(M), root = new THREE.Group(), base = new THREE.Mesh(new THREE.PlaneGeometry(2000 * s, 1121 * s), pm()); base.rotation.x = -Math.PI / 2; base.position.set(0, 0, (560.5 - 560) * s); base.receiveShadow = true; root.add(base);
@@ -67,7 +67,7 @@ export function buildTree() {
 export const MATERIALS = [['Carved plaster', 'plaster'], ['Diamond zellige', 'diamond'], ['Triangle zellige', 'triangle'], ['Carved cedar', 'cedar'], ['Cedar door', 'door'], ['Green zellige', 'green'], ['Pierced screen', 'screen'], ['Marble, zellige border', 'marble'], ['Patterned zellige', 'patterned'], ['Glass mosaic', 'mosaic'], ['Brass hardware', 'brass'], ['Fez ceramic', 'ceramic']];
 export function buildBoard() {
   const root = new THREE.Group(), tiles = []; const L = new THREE.TextureLoader();
-  MATERIALS.forEach(([n, f], i) => { const t = L.load(`assets/mat-${f}.webp`, (x) => { const a = x.image.width / x.image.height; if (a > 1) { x.repeat.set(1 / a, 1); x.offset.set((1 - 1 / a) / 2, 0); } else { x.repeat.set(1, a); x.offset.set(0, (1 - a) / 2); } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  MATERIALS.forEach(([n, f], i) => { const t = L.load(pic(`assets/mat-${f}.webp`), (x) => { const a = x.image.width / x.image.height; if (a > 1) { x.repeat.set(1 / a, 1); x.offset.set((1 - 1 / a) / 2, 0); } else { x.repeat.set(1, a); x.offset.set(0, (1 - a) / 2); } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .06), new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 3.2, roughness: [.8, .22, .22, .6, .4, .2, .5, .3, .22, .15, .35, .2][i], metalness: i === 10 ? .4 : 0 })); m.userData = { name: n, i }; tiles.push(m); root.add(m); });
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), mat('stucco', '#3a2a20')); wall.position.z = -.05; root.add(wall);
   root.add(new THREE.HemisphereLight('#ffd9b0', '#6a4a34', .55)); const lamp = new THREE.PointLight('#ffc890', 5, 7, 1.5); lamp.position.set(0, 0, .8); root.add(lamp); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.6, 1.4) })); lamp.add(bulb);
@@ -93,7 +93,7 @@ export function buildRooms(names) {
     const o = { g, m, r, asp: 1.4, name: n, ready: false }; const make = () => { const D = 4, a = o.asp, xl = (r.b[0] - vx) * a * D / F, xr = (r.b[2] - vx) * a * D / F, yt = (vy - r.b[1]) * D / F, yb = (vy - r.b[3]) * D / F, N = .02, q = []; const f = (A, B, C, E) => q.push(...A, ...B, ...C, ...A, ...C, ...E);
       f([xl, yb, -D], [xr, yb, -D], [xr, yt, -D], [xl, yt, -D]); f([xl, yb, -N], [xr, yb, -N], [xr, yb, -D], [xl, yb, -D]); f([xl, yt, -D], [xr, yt, -D], [xr, yt, -N], [xl, yt, -N]); f([xl, yb, -N], [xl, yb, -D], [xl, yt, -D], [xl, yt, -N]); f([xr, yb, -D], [xr, yb, -N], [xr, yt, -N], [xr, yt, -D]);
       const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); const me = new THREE.Mesh(bg, m); me.frustumCulled = false; g.add(me); o.ready = true; };
-    L.load(`assets/${n}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.uniforms.t.value = t; o.asp = t.image.width / t.image.height; m.uniforms.a.value = o.asp; make(); }); g.visible = false; root.add(g); return o;
+    L.load(pic(`assets/${n}.webp`), (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.uniforms.t.value = t; o.asp = t.image.width / t.image.height; m.uniforms.a.value = o.asp; make(); }); g.visible = false; root.add(g); return o;
   });
   // place camera so that the picture covers the view; t: 0..1 walk, (mx,my): lean -1..1
   const frame = (cam, o, asp, t, mx, my) => { const F = 1.25, [vx, vy] = o.r.v; const half = Math.min(.5, .5 * o.asp / asp); const k = .94 - .04 * Math.abs(mx); const h = half * k, w = h * asp; const lim = (c, e, full) => Math.max(e, Math.min(full - e, c)); const cx = lim(vx * o.asp, w, o.asp) - vx * o.asp, cy = vy - lim(vy, h, 1);
