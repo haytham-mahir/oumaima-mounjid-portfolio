@@ -128,7 +128,7 @@ function start() {
   function flags(w, on) {
     if (!w.levels) return; const anchor = w.flag || { fast: [-25.5, -2.74], riad: [-11.4, 0] }[key(cur?.id || '')]; if (!on || !anchor) return;
     let nb = null; if (cur) for (const n of cur.el.querySelectorAll('.note')) if (+n.style.opacity > .05) nb = n.getBoundingClientRect();
-    const Q = w.levels.map(([n, y]) => { const q = proj(w.root.localToWorld(B.set(anchor[0], y + (w.lvOff || 0), anchor[1]))); return [low ? cl(q[0], 6, W - (W < 600 ? 64 : 130)) : q[0], q[1], q[2]]; });
+    const Q = w.levels.map(([n, y]) => { const q = proj(w.root.localToWorld(B.set(anchor[0], y + (w.lvOff || 0), anchor[1]))); return [cl(q[0], 6, W - (W < 600 ? 64 : 155)), q[1], q[2]]; });
     const hit = nb && Q.some((q) => q[1] > nb.top - 24 && q[1] < nb.bottom + 24 && q[0] < nb.right && q[0] > nb.left - 120), room = hit && nb.right + 150 < W; let last = 1e9;
     w.levels.forEach(([n, y], i) => { const q = Q[i]; if (Math.abs(last - q[1]) < 17) return; if (hit && !room && q[1] > nb.top - 24 && q[1] < nb.bottom + 24) return; last = q[1]; if (room) q[0] = nb.right + 10; lab('lv' + i, 'lv', tr(`${y >= 0 ? '+' : ''}${y.toFixed(2)}`) + (W < 600 ? '' : ' ' + tr(n)), q[0], q[1], q[2]); });
   }
