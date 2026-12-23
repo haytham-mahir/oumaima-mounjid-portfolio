@@ -74,7 +74,7 @@ picture{display:contents}picture source{display:none}#sketch,#pbar{display:none}
 .phone .bar{padding-top:max(.7rem,env(safe-area-inset-top))}.phone .bar button{min-height:2.75rem;padding-inline:.95rem}.phone .enter{min-height:3rem}
 .phone #menu{overflow:auto}
 @media (orientation:portrait){.phone #sketch{display:block;position:absolute;z-index:-1;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;--k:0;--y:calc(65.5% - var(--k)*38.5%);transition:opacity .9s .35s}
-.phone #sketch i{position:absolute;inset:0;background:var(--ink);-webkit-mask:url(../assets/m/sketch.webp?v=7) center/auto 100% no-repeat;mask:url(../assets/m/sketch.webp?v=7) center/auto 100% no-repeat;clip-path:inset(var(--y) 0 0 0)}
+.phone #sketch i{position:absolute;inset:0;background:var(--ink);-webkit-mask:url(../assets/m/sketch.webp?v=8) center/auto 100% no-repeat;mask:url(../assets/m/sketch.webp?v=8) center/auto 100% no-repeat;clip-path:inset(var(--y) 0 0 0)}
 .phone #sketch b{position:absolute;left:0;right:0;top:var(--y);height:0;border-top:1.5px solid var(--level);font-weight:500;color:var(--level);transition:opacity .4s}.phone #sketch u{position:absolute;left:var(--pad);top:-.72rem;border:.45rem solid transparent;border-top:.68rem solid var(--level);border-bottom:0}.phone #sketch span{position:absolute;left:calc(var(--pad) + 1.3rem);bottom:.1rem;font-variant-numeric:tabular-nums;font-size:.98rem}
 .phone #sketch.done b,.phone.live #sketch{opacity:0}.phone #top .loading{display:none}}
 .phone.nogl #sketch{display:none}
