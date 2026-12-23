@@ -1,7 +1,7 @@
 // Ouidah master plan, Palais Jamai roof trees, material board, and photographs you can lean into.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js?v=3';
-import { sector } from './cotonou.js?v=3';
-import { Fx } from './props.js?v=3';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js?v=4';
+import { sector } from './cotonou.js?v=4';
+import { Fx } from './props.js?v=4';
 
 export async function buildOuidah() {
   reseed(9); const plan = await fetch(new URL('./ouidah-plan.json', import.meta.url)).then((r) => r.json());

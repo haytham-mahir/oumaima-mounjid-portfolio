@@ -56,10 +56,10 @@ export function mat(kind, color, o = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uFill: U.fill, uPaper: U.paper, uPoche: U.poche, uCut: U.cut, uTime: U.time, uNight: U.night, uVolS: U.volS, uVolL: U.volL, uVol: U.vol, uLamp: U.lamp, uLampC: U.lampC, uVMin: U.vMin, uVSize: U.vSize, uVInv: U.vInv, uCell: U.vCell });
     if (tex) s.uniforms.uTex = { value: tex }; if (set) { s.uniforms.uTA = { value: set[0] }; s.uniforms.uTN = { value: set[1] }; }
-    s.vertexShader = 'attribute float ga;varying vec3 vW;varying vec3 vNW;varying vec3 vL;varying vec3 vNL;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = 'attribute float ga,aid;varying vec3 vW;varying vec3 vNW;varying vec3 vL;varying vec3 vNL;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 wp_=vec4(transformed,1.);vec3 nn_=objectNormal;vL=transformed;vNL=objectNormal;vG=ga;
       #ifdef USE_INSTANCING
-      wp_=instanceMatrix*wp_;nn_=mat3(instanceMatrix)*nn_;${local ? 'vL+=fract(float(gl_InstanceID)*vec3(.37,.61,.83))*3.;' : 'vL=wp_.xyz;vNL=nn_;'}
+      wp_=instanceMatrix*wp_;nn_=mat3(instanceMatrix)*nn_;${local ? 'vL+=fract(aid*vec3(.37,.61,.83))*3.;' : 'vL=wp_.xyz;vNL=nn_;'}
       #endif
       vW=(modelMatrix*wp_).xyz;vNW=mat3(modelMatrix)*nn_;`);
     s.fragmentShader = `varying vec3 vW;varying vec3 vNW;varying vec3 vL;varying vec3 vNL;varying float vG;uniform float uFill,uCut,uTime,uNight;uniform vec3 uPaper,uPoche;
@@ -85,7 +85,7 @@ export function mat(kind, color, o = {}) {
         #if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
         {vec3 wn=inverseTransformDirection(normal,viewMatrix),wg=inverseTransformDirection(gn_,viewMatrix);float in_;vec2 g=giAt(vW+wg*.02,wn,in_);float op=.5+.5*wn.y+.10*(.5-.5*wn.y);float vis=mix(1.,clamp(g.x/max(op,.12),0.,1.25),in_);
         vec3 rd=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);float i2;vec2 r=giAt(vW+wg*.12,rd,i2);float vr=mix(1.,clamp(r.x*1.5-.04,0.,1.),in_);
-        iblIrradiance*=vis;radiance*=vr;vec3 lc=uLampC*uLamp;iblIrradiance+=lc*g.y*in_*PI;radiance+=lc*r.y*in_*(.35+.65*material.roughness);}
+        iblIrradiance=mix(vec3(dot(iblIrradiance,vec3(.3,.59,.11))),iblIrradiance,.5)*vis;radiance*=vr;vec3 lc=uLampC*uLamp;iblIrradiance+=lc*g.y*in_*PI;radiance+=lc*r.y*in_*(.35+.65*material.roughness);}
         #endif`)
       .replace('#include <tonemapping_fragment>', `
         ${nopoche ? '' : 'if(!gl_FrontFacing&&uCut>.5)gl_FragColor=vec4(uPoche,1.);'}

@@ -1,7 +1,7 @@
 // Faculty of Science & Technology. Local axes follow the ground-floor plan: +x plan right (west), +z plan down (north).
 // Grid lines, levels and room positions are read from the 1:200 plan and 1:150 section.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=3';
-import { Fx } from './props.js?v=3';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=4';
+import { Fx } from './props.js?v=4';
 export const LEVELS = [['Ground', 0], ['Mezzanine', 3], ['Level 1', 6], ['Level 2', 9.4], ['Level 3', 12.8], ['Level 4', 16.2], ['Terrace', 19.6]];
 const G = { 1: -16.93, 2: -13.45, 3: -10.13, 4: -5.96, 5: -.37, 6: 4.5, 7: 9.4, 8: 11.15, 9: 16.93, A: -22.49, C: -16.42, D: -10.27, E: -4.42, F: -1.13, G: .69, H: 9.76, I: 12.8, J: 14.99, K: 18.46, L: 22.49 };
 const S = THREE.Shape, v2 = (x, y) => new THREE.Vector2(x, y);
@@ -9,13 +9,13 @@ const S = THREE.Shape, v2 = (x, y) => new THREE.Vector2(x, y);
 export function build() {
   reseed(11); const fx = new Fx();
   const M = {
-    ochre: mat('stucco', '#b9693f', { stain: .16 }), white: mat('concrete', '#dcdcd8', { stain: .14 }), grey: mat('concrete', '#8d9094', { stain: .1 }), slab: mat('concrete', '#bcbbb6'), int: mat('plaster', '#ece8df'), ceil: mat('plaster', '#f1efe9'), wood: mat('wood', '#b98247'), floor: mat('deck', '#c08a50'), terr: mat('terrazzo', '#cfcac0', { rough: 1.1 }), acou: mat('wood', '#a87445', { tile: 1.6 }), oak: mat('oak', '#b98a56'),
+    court: mat('pave', '#a8a096', { stain: .1 }), ochre: mat('stucco', '#b9693f', { stain: .16 }), white: mat('concrete', '#dcdcd8', { stain: .14 }), grey: mat('concrete', '#8d9094', { stain: .1 }), slab: mat('concrete', '#bcbbb6'), int: mat('plaster', '#ece8df'), ceil: mat('plaster', '#f1efe9'), wood: mat('wood', '#b98247'), floor: mat('deck', '#c08a50'), terr: mat('terrazzo', '#cfcac0', { rough: 1.1 }), acou: mat('wood', '#a87445', { tile: 1.6 }), oak: mat('oak', '#b98a56'),
     win: mat('glass', '#a9c4cc', { opacity: .14, roughness: .03, metalness: .25, nopoche: true, depthWrite: false }), frame: mat('metal', '#4a2c22', { roughness: .45, metalness: .3 }), alu: mat('metal', '#6d7175', { roughness: .4, metalness: .6 }), screen: mat('screen', '#d9dcde', { roughness: .4, metalness: .5 }), frost: mat('glass', '#eef4f4', { opacity: .30, roughness: .5, nopoche: true, depthWrite: false }), dark: mat('plain', '#22262c'), tile: mat('marble', '#e4eef0', { tile: 1.2 }), matw: mat('fabric', '#3a3430', { tile: .5 }),
   };
   const k = new Kit(M, fx), ex = G[1], g4 = G[4], g5 = G[5], g7 = G[7], UP = [6, 9.4, 12.8, 16.2], SX = [.95, 3.1, 4.4], SZ = [-14.55, -13.4, -11.55, -10.38];
   // --- floors
   const sl = (x0, x1, z0, z1, y, fin = 'terr') => { k.box('slab', x0, x1, y - .3, y - .012, z0, z1); k.box(fin, x0, x1, y - .012, y, z0, z1, false); };
-  k.box('white', ex - 1.6, G[9] + .3, -.35, -.03, G.A - .5, G.L + .3); k.box('terr', ex, g4, -.04, 0, G.A, G.F, false); k.box('terr', g5, g7, -.04, 0, G.A, G.J, false); k.box('terr', -11.9, g4, -.04, 0, .8, 5.3, false); k.box('terr', G[2], g4, -.04, 0, 5.3, G.I, false); k.box('terr', G[8], G[9], -.04, 0, G.H, G.L, false);
+  k.box('court', ex - 1.6, G[9] + .3, -.35, -.03, G.A - .5, G.L + .3); k.box('terr', ex, g4, -.04, 0, G.A, G.F, false); k.box('terr', g5, g7, -.04, 0, G.A, G.J, false); k.box('terr', -11.9, g4, -.04, 0, .8, 5.3, false); k.box('terr', G[2], g4, -.04, 0, 5.3, G.I, false); k.box('terr', G[8], G[9], -.04, 0, G.H, G.L, false);
   k.box('floor', g4, g5, -.03, .0, G.A, G.J + 1.2, false); k.box('floor', g5, G[8], -.03, .001, G.I, G.J, false); k.box('floor', g7, G[8], -.03, .001, -5, G.L, false); k.box('floor', -15, g4, -.03, .001, G.F, .8, false); k.box('matw', -4.6, -1.8, 0, .008, G.J - .4, G.J + .7, false);
   for (const y of [...UP, 19.6]) {
     const f = y > 19 ? 'slab' : 'terr'; sl(ex, g4, G.A, G.F, y, f); sl(-11.9, g4, .8, 5.3, y, f); sl(G[2], g4, 5.3, G.I, y, f); sl(g5, g7, G.D - .1, G.J, y, f); sl(g5, G[6], G.A, SZ[0] - .1, y, f); sl(g5, SX[0], SZ[0] - .1, G.D - .1, y, f);
@@ -46,7 +46,7 @@ export function build() {
   k.box('ochre', ex - 1.2, ex - 1, 19.35, 20.7, G.A - .2, 6.2); k.box('ochre', ex - 1.2, g4 + .3, 19.3, 19.5, G.F, 6.2); k.box('ochre', ex - 1.2, ex, 19.3, 19.5, G.A - .2, G.F, false); k.box('ochre', ex - 1.2, g4 - 4, 19.3, 20.7, 6.0, 6.2);
   k.wall('ochre', [ex - .9, G.A], [g4, G.A], .24, 0, 20.7); k.wall('int', [ex, G.A + .13], [g4, G.A + .13], .03, 0, 19.4, false); k.wall('ochre', [g5, G.A], [G[6], G.A], .24, 0, 20.7); k.wall('int', [g5, G.A + .13], [G[6], G.A + .13], .03, 0, 19.4, false); k.wall('int', [ex, G.F], [g4, G.F], .2, 0, 19.4);
   // --- inner walls with doors
-  const jamb = (a, b, y, h) => { for (const [p, q] of [[a, b], [b, a]]) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l * .05, (q[1] - p[1]) / l * .05]; k.wall('alu', [p[0] - u[0], p[1] - u[1]], [p[0], p[1]], .26, y, y + h + .05, false); } k.wall('alu', a, b, .26, y + h, y + h + .05, false); };
+  const jamb = (a, b, y, h) => { for (const [p, q] of [[a, b], [b, a]]) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l * .05, (q[1] - p[1]) / l * .05]; k.wall('alu', [p[0] - u[0], p[1] - u[1]], [p[0] + u[0] * .16, p[1] + u[1] * .16], .26, y, y + h + .05, false); } k.wall('alu', a, b, .26, y + h - .008, y + h + .05, false); };
   const inner = (ax, c, a, b, y, h, ds, th = .2) => { const P = (s) => ax === 'z' ? [c, s] : [s, c]; k.wallo('int', P(a), P(b), th, y, h, ds.map(([s, w, , , hh = 2.12]) => [s - a - w / 2, s - a + w / 2, y, y + hh])); ds.forEach(([s, w, type, flip, hh = 2.12]) => { const p = P(s - w / 2), q = P(s + w / 2); jamb(p, q, y, hh); if (type) fx.door(type, p, q, y, hh - .01, { flip }); }); };
   const Ea = g4 - .108, Wa = g5 + .108;
   inner('z', Ea, G.A, G.F, 0, 5.7, [[-20.2, 1, 'steel', 1], [-3.3, 1.8, 'oak', 1, 2.3]]); inner('z', Ea, .8, G.I, 0, 5.7, [[9, 1, 'oak', 1]]); inner('z', Wa, G.A, SZ[0] - .1, 0, 5.7, [[-20.4, 1, 'oak', 0]]); inner('z', Wa, G.D - .1, G.I, 0, 5.7, [[-7.4, 1, 'oak', 0], [-2.8, 1, 'oak', 0], [10.6, 1.8, 'oak', 0, 2.3]]);
