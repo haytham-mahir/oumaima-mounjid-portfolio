@@ -55,3 +55,7 @@ Then open http://localhost:8000. Without WebGL the page falls back to images and
 Projects with Global Archiconsult, Koffi & Diabaté Architectes, Adjaye Associates, Pictogramme and OMAH Architecture, as credited on the page. Drawings, renders, photographs and text © Oumaima Mounjid and the respective practices. All rights reserved.
 
 Built with [three.js](https://threejs.org) (MIT), [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT), [N8AO](https://github.com/N8python/n8ao) (CC0) and the typeface [Jost](https://github.com/indestructible-type/Jost) (SIL OFL); licences are in `vendor/` and `fonts/`.
+
+## On phones
+
+Phones and tablets load their own version: a line drawing that builds itself while the parts arrive, smaller textures, pictures and light data (`tex/m`, `assets/m`, `gi/m`), lighter shading, fewer drawn objects, and touch controls. Models far from the screen give their graphics memory back. After the first visit, `sw.js` keeps the files on the phone so the next visit opens at once. When files change, raise the `?v=` number everywhere it appears so phones fetch the new ones.
