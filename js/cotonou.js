@@ -1,6 +1,6 @@
 // Art Gallery District and Boutiques building. Both follow circular grids; radii and bay angles come from the plans.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=8';
-import { Fx } from './props.js?v=8';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=9';
+import { Fx } from './props.js?v=9';
 const polar = (R0) => (t, r) => [Math.sin(t) * r, R0 - Math.cos(t) * r];
 export function sector(k, P, key, r0, r1, t0, t1, a, b, n, edges = true) { // a:[ybot,ytop] at r0, b at r1
   const q = []; const tri = (...p) => p.forEach((v) => q.push(...v)); const W = (t, r, y) => { const p = P(t, r); return [p[0], y, p[1]]; }; const e = [];
