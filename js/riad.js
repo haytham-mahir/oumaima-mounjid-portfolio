@@ -1,6 +1,6 @@
 // Riad, Meknes medina. Coordinates are taken from the 1:50 ground-floor plan (55 px per metre) and squared to the patio axes.
-import { THREE, V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture } from './kit.js?v=5';
-import { Fx } from './props.js?v=5';
+import { THREE, V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture } from './kit.js?v=6';
+import { Fx } from './props.js?v=6';
 const px = (x, y) => [((x - 810) * .902 - (y - 712) * .432) / 55, ((x - 810) * .432 + (y - 712) * .902) / 55];
 const Sh = THREE.Shape, Pa = THREE.Path;
 function arch(c, w, y0, sp, P = Pa) { // pointed horseshoe

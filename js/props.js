@@ -1,5 +1,5 @@
 // Furniture, doors, fittings and small objects. Each kind is modelled once and instanced; all can be used in walk mode.
-import { THREE, Kit, mat } from './kit.js?v=5';
+import { THREE, Kit, mat } from './kit.js?v=6';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 let P; const pal = () => P ||= {

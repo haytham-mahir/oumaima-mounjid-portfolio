@@ -4,13 +4,13 @@ import { RenderPass } from '../vendor/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/OutputPass.js';
 import { N8AOPass } from '../vendor/N8AO.js';
-import { U, clip, solar, skyAt, makeSky, makeGrass } from './kit.js?v=5';
-import { furnish, cull } from './props.js?v=5';
-import { Walker } from './walk.js?v=5';
-import { build as fast } from './fast.js?v=5';
-import { buildGallery, buildBoutiques } from './cotonou.js?v=5';
-import { build as riad } from './riad.js?v=5';
-import { buildOuidah, buildTree, buildBoard, buildRooms, MATERIALS } from './places.js?v=5';
+import { U, clip, solar, skyAt, makeSky, makeGrass } from './kit.js?v=6';
+import { furnish, cull } from './props.js?v=6';
+import { Walker } from './walk.js?v=6';
+import { build as fast } from './fast.js?v=6';
+import { buildGallery, buildBoutiques } from './cotonou.js?v=6';
+import { build as riad } from './riad.js?v=6';
+import { buildOuidah, buildTree, buildBoard, buildRooms, MATERIALS } from './places.js?v=6';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -46,7 +46,7 @@ function start() {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { get(e.target.dataset.scene); io.unobserve(e.target); } }), { rootMargin: '140% 0px' }); stages.forEach((s) => io.observe(s.el));
 
   // ---- pre-calculated light: two volumes per building, sky visibility and lamp light, both with bounces
-  async function light3d(o, k) { try { const res = await fetch(`gi/${k}.bin?v=5`); if (!res.ok) return; const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), n = d[0] * d[1] * d[2]; o.gi = [0, 1].map((j) => { const a = new Uint8Array(n * 4); for (let c = 0; c < 4; c++) { const off = (j * 4 + c) * n; for (let i = 0; i < n; i++) a[i * 4 + c] = raw[off + i]; } const t = new THREE.Data3DTexture(a, ...d); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }); o.dim = d; } catch (e) { console.warn('[light]', k, e.message); } }
+  async function light3d(o, k) { try { const res = await fetch(`gi/${k}.bin?v=6`); if (!res.ok) return; const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), n = d[0] * d[1] * d[2]; o.gi = [0, 1].map((j) => { const a = new Uint8Array(n * 4); for (let c = 0; c < 4; c++) { const off = (j * 4 + c) * n; for (let i = 0; i < n; i++) a[i * 4 + c] = raw[off + i]; } const t = new THREE.Data3DTexture(a, ...d); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }); o.dim = d; } catch (e) { console.warn('[light]', k, e.message); } }
   const vI = new THREE.Vector3(); function useLight(w) { const on = !!w.gi; U.vol.value = on ? 1 : 0; if (on) { U.volS.value = w.gi[0]; U.volL.value = w.gi[1]; U.vMin.value.fromArray(w.vol.min); U.vSize.value.set(w.dim[0] * w.vol.cell, w.dim[1] * w.vol.cell, w.dim[2] * w.vol.cell); U.vCell.value = w.vol.cell; U.vInv.value.copy(w.root.matrixWorld).invert(); } if (w.lampC) U.lampC.value.set(w.lampC); }
   // eyes adapt: how bright is it where the camera stands
   let eyeAdapt = 1; function adapt(w, k, dt) { let s = .5, l = 0; if (w.gi) { vI.copy(cam.position).applyMatrix4(U.vInv.value); const i = w.vol, q = [0, 1, 2].map((a) => Math.floor((vI.getComponent(a) - i.min[a]) / i.cell)); if (q.every((v, a) => v >= 0 && v < w.dim[a])) { const n = ((q[2] * w.dim[1] + q[1]) * w.dim[0] + q[0]) * 4, a = w.gi[0].image.data[n] / 255, b = w.gi[1].image.data[n] / 255; s = a * a * 1.2; l = b * b * 6; } } const lum = s * k.env * mix(.95, .12, k.night) + l * U.lamp.value * .62 + .012, t = cl(Math.pow(mix(.62, .46, k.night) / lum, .62), .72, w.warm ? mix(3, 1.7, k.night) : 5); eyeAdapt += (t - eyeAdapt) * (dirty || window.__d ? 1 : Math.min(1, dt * 1.9)); return eyeAdapt; }
@@ -93,7 +93,7 @@ function start() {
     const near = X.on && X.mode === 'walk', r = near ? 24 : w.shR; near ? SC.set(Math.round(cam.position.x / 5) * 5, Math.round(cam.position.y / 5) * 5, Math.round(cam.position.z / 5) * 5) : SC.set(0, 0, 0); const id = r + '|' + SC.toArray(); if (w._sc === id) return; w._sc = id; const c = w.sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); w.sun.target.position.copy(SC); w.sun.position.copy(w._d).multiplyScalar(420).add(SC); R.shadowMap.needsUpdate = true; }
   function setCut(w, at) { if (at == null) { clip.normal.set(0, -1, 0); clip.constant = 1e4; U.cut.value = 0; w._cut = null; return; } const n = V3.set(...w.cutAxis.n); clip.normal.copy(n).applyQuaternion(w.root.quaternion).normalize(); clip.constant = -at * (n.x + n.y + n.z); U.cut.value = 1; if (w._cut !== at) { w._cut = at; R.shadowMap.needsUpdate = true; } }
   function apply(w, id, st, p) {
-    U.fill.value = st.fill ?? 60; U.draw.value = st.draw ?? 1; setCut(w, st.cut ?? null); useLight(w);
+    U.fill.value = st.fill ?? 60; U.draw.value = st.draw ?? 1; U.lineFade.value = X.on && X.mode === 'walk' && U.fill.value > (w.top || 20) - .5 ? 0 : 1; setCut(w, st.cut ?? null); useLight(w);
     if (w.air) w.air.uniforms.on.value = X.on && X.mode === 'walk' ? 0 : st.air || 0;
     if (w.floors) { const e = st.ex || 0; if (w._e !== e) { w._e = e; w.floors[1].position.y = e * 9; w.roof.position.y = e * 46; w.furn.sets.forEach((q) => q.ms.forEach((m) => { m.position.y = q.st ? e * 9 : 0; })); w.root.updateMatrixWorld(true); R.shadowMap.needsUpdate = true; } }
     if (id === 'ouidah') { const r = Math.max(.004, st.rise ?? 1); if (w._r !== r) { w._r = r; w.root.children.forEach((c, i) => { if (i && c.position.y < .1 && c.position.y > -.05) c.scale.y = r; }); w.root.updateMatrixWorld(true); R.shadowMap.needsUpdate = true; } }
