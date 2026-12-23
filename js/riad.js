@@ -1,6 +1,6 @@
 // Riad, Meknes medina. Coordinates are taken from the 1:50 ground-floor plan (55 px per metre) and squared to the patio axes.
-import { THREE, V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture } from './kit.js?v=10';
-import { Fx } from './props.js?v=10';
+import { THREE, V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture, airflow } from './kit.js?v=12';
+import { Fx } from './props.js?v=12';
 const px = (x, y) => [((x - 810) * .902 - (y - 712) * .432) / 55, ((x - 810) * .432 + (y - 712) * .902) / 55];
 const Sh = THREE.Shape, Pa = THREE.Path;
 function arch(c, w, y0, sp, P = Pa) { // pointed horseshoe
@@ -116,11 +116,13 @@ export function build() {
   const lights = [], pl = (u, y, v, i, d, c = '#ffc890') => { const l = new THREE.PointLight(c, 0, d, 1.6); l.userData.i = i; l.position.set(u, y, v); root.add(l); lights.push(l); }; pl(0, 3.2, -4.6, 1.6, 8); pl(0, 3.2, 4.6, 1.6, 8); pl(-3.9, .5, 0, 3, 6, '#38d6a6');
   root.add(trees(pots.map(([u, v, y = 0]) => [u, v, 2.3, .55, y + .45]), '#4f7a42', .9)); const g = ground('pave', '#8d7864', 170, -.32); root.add(g);
   const sh = sheet('assets/riad-ground.webp', 1736 / 55, 1673 / 55, 0, 0, 0, .2); { const c = px(868, 836.5); sh.position.set(c[0], 1.3, c[1]); sh.rotation.z = -.4468; } root.add(sh); root.rotation.y = .4468;
+  // the patio is the lung of the house: cool night air settles into it, rooms draw it in, warm air climbs back to the sky
+  const flows = []; for (const [u, v] of [[-3.4, -3.6], [3.4, -3.6], [-3.4, 3.6], [3.4, 3.6]]) flows.push({ p: [[u * 1.2, 20, v * 1.2], [u, 14, v], [u, 8, v], [u * .95, 3, v * .95], [u * .7, .8, v * .7], [u * .15, .6, v * .15]], n: 42, sp: [.9, .8, .9], h: [0, .15], v: .8 }); for (const y of [1.3, 7]) for (const s of [-1, 1]) flows.push({ p: [[0, y, s * 1.5], [.4, y, s * 4.2], [.8, y, s * 6.4], [1, y + .3, s * 8.2], [.3, y + 1.6, s * 6.6], [0, y + 2, s * 3.6]], n: 40, sp: [2.6, .3, .5], h: [.1, .7], v: .8 }); flows.push({ p: [[0, .8, 0], [0, 4, .2], [.1, 8, 0], [0, 12, .1], [.2, 16, 0], [.6, 22, 0]], n: 110, sp: [1.3, .6, 1.3], h: [.35, 1], v: 1.1 }); const air = airflow(flows); root.add(air);
   return {
-    root, lights, fx, split: [0, 5.7, 11.57], vol: { min: [-20.6, -.7, -11.2], size: [30.875, 15.6, 25.35], cell: .325 }, lampC: '#ffd6a6', lampK: 1, dayHour: 12.2, water: true, place: { lat: 33.895, lon: -5.56, tz: 1, name: 'Meknes' }, day: 130, hour: 20.9, top: 15, warm: true, levels: [['Patio', 0], ['First floor', 5.7], ['Terrace', 11.57], ['Parapet', 12.92]],
+    root, air: air.material, lights, fx, split: [0, 5.7, 11.57], vol: { min: [-20.6, -.7, -11.2], size: [30.875, 15.6, 25.35], cell: .325 }, lampC: '#ffd6a6', lampK: 1, dayHour: 12.2, water: true, place: { lat: 33.895, lon: -5.56, tz: 1, name: 'Meknes' }, day: 130, hour: 20.9, top: 15, warm: true, levels: [['Patio', 0], ['First floor', 5.7], ['Terrace', 11.57], ['Parapet', 12.92]],
     cutAxis: { n: [0, 0, 1], from: -14, to: 11, at: 0 }, orbit: { t: [-3, 5, 0], r: 38, az: -2.2, el: .62 }, walk: { p: [-21.8, 7.6], y: 1.1, yaw: Math.PI * .5 },
     keys: [
-      { p: 0, pos: [-3, 58, 3], look: [-3, 0, 2.9], fov: 36 }, { p: .16, pos: [-30, 34, 34], look: [-3, 4, 0], fov: 40 }, { p: .3, pos: [-22.4, 2.75, 7.6], look: [-15, 3.7, 7.5], fov: 62 }, { p: .4, pos: [-17.4, 2.75, 7.3], look: [-12, 3, 7], fov: 66 }, { p: .5, pos: [-13.4, 2.4, 6.6], look: [-10, 2, 4.5], fov: 66 }, { p: .57, pos: [-8.4, 1.8, 4.5], look: [-3, 1.7, 4.3], fov: 66 },
-      { p: .67, pos: [-2.9, 1.6, 3.3], look: [-.6, 2.1, -5], fov: 68 }, { p: .78, pos: [.8, 1.6, 4.6], look: [-.8, 2.9, -5], fov: 68 }, { p: .88, pos: [1.2, 1.7, 2.4], look: [-.2, 10.4, -4.2], fov: 74 }, { p: 1, pos: [12, 17.5, 15], look: [-1, 10.5, -3], fov: 50 }],
+      { p: 0, pos: [-3, 58, 3], look: [-3, 0, 2.9], fov: 36 }, { p: 0.128, pos: [-30, 34, 34], look: [-3, 4, 0], fov: 40 }, { p: 0.24, pos: [-22.4, 2.75, 7.6], look: [-15, 3.7, 7.5], fov: 62 }, { p: 0.32, pos: [-17.4, 2.75, 7.3], look: [-12, 3, 7], fov: 66 }, { p: 0.4, pos: [-13.4, 2.4, 6.6], look: [-10, 2, 4.5], fov: 66 }, { p: 0.456, pos: [-8.4, 1.8, 4.5], look: [-3, 1.7, 4.3], fov: 66 },
+      { p: 0.536, pos: [-2.9, 1.6, 3.3], look: [-.6, 2.1, -5], fov: 68 }, { p: 0.624, pos: [.8, 1.6, 4.6], look: [-.8, 2.9, -5], fov: 68 }, { p: 0.704, pos: [1.2, 1.7, 2.4], look: [-.2, 10.4, -4.2], fov: 74 }, { p: .79, pos: [-1, 9, -25], look: [-1.6, 6.4, 2], fov: 46 }, { p: .85, pos: [-.6, 6.8, -21], look: [-1, 6.2, 2], fov: 50 }, { p: .92, pos: [-.6, 6.6, -19.5], look: [-1, 6.2, 2], fov: 50 }, { p: 1, pos: [12, 17.5, 15], look: [-1, 10.5, -3], fov: 50 }],
   };
 }

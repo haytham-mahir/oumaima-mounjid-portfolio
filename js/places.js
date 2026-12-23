@@ -1,7 +1,7 @@
 // Ouidah master plan, Palais Jamai roof trees, material board, and photographs you can lean into.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture, pic } from './kit.js?v=10';
-import { sector } from './cotonou.js?v=10';
-import { Fx } from './props.js?v=10';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture, pic, airflow, treeline } from './kit.js?v=12';
+import { sector } from './cotonou.js?v=12';
+import { Fx } from './props.js?v=12';
 
 export async function buildOuidah() {
   reseed(9); const plan = await fetch(new URL('./ouidah-plan.json', import.meta.url)).then((r) => r.json());
@@ -25,9 +25,12 @@ export async function buildOuidah() {
   const sm = mat('sea', '#4f8490', { nopoche: true, roughness: .12 }), sea = new THREE.Mesh(g, sm); sea.position.y = .12; sea.receiveShadow = true; root.add(sea);
   const foam = new THREE.Mesh(new THREE.PlaneGeometry(1500, 26, 1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: U.time, fill: U.fill }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t,fill;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float x=u.x*260.;float a=0.;for(int i=0;i<3;i++){float k=fract(t*.06+float(i)/3.);float y=u.y+n(vec2(x*.25,float(i)*9.))*.16;float w=k*.95;a+=smoothstep(.10,.0,abs(y-w))*(.4+.6*n(vec2(x*2.,y*30.+t)))*sin(k*3.14);}gl_FragColor=vec4(vec3(1.),clamp(a,0.,1.)*.7*step(0.,fill)*smoothstep(0.,.1,u.y)*smoothstep(1.,.85,u.y));}' })); foam.rotation.set(-Math.PI / 2, 0, .21, 'YXZ'); const fc = O(1000, 925); foam.position.set(fc[0], .2, fc[1]); foam.renderOrder = 4; root.add(foam);
   const gr = ground('stucco', '#b9b795', 2600, -.12); root.add(gr);
+  // at eye level the drawing gives way to real sand
+  const sandM = mat('stucco', '#d9c39a', { nopoche: true, transparent: true, opacity: 0, roughness: 1, nrm: 1.5, tile: 3.4 }), sand = new THREE.Mesh(new THREE.PlaneGeometry(2000 * s, 1121 * s), sandM); sand.rotation.x = -Math.PI / 2; sand.position.y = .06; sand.receiveShadow = true; root.add(sand);
+  const fl = []; for (let i = 0; i < 11; i++) { const a = [560 + i * 120, 1120 - i * 22], m = (t, h) => { const p = O(a[0] - 20 + t * 60, a[1] - t * 900); return [p[0], h, p[1]]; }; fl.push({ p: [m(-.25, 5), m(0, 4), m(.25, 7), m(.5, 9), m(.75, 12), m(1.05, 20)], n: 34, sp: [16, 2.5, 12], h: [0, .45] }); } const air = airflow(fl); air.material.vertexShader = air.material.vertexShader.replace('.020*s.w', '.09*s.w').replace('.055*s.w', '.07*s.w'); root.add(air);
   const q = (x, y, h) => { const p = O(x, y); return [p[0], h, p[1]]; };
   return {
-    root, place: { lat: 6.32, lon: 2.09, tz: 1, name: 'Ouidah' }, day: 10, hour: 17.4, top: 16, fog: 1, nomeasure: true, levels: [], orbit: { t: q(1300, 560, 0), r: 210, az: .3, el: .5, max: 480 },
+    root, air: air.material, sand: sandM, place: { lat: 6.32, lon: 2.09, tz: 1, name: 'Ouidah' }, day: 10, hour: 17.4, top: 16, fog: 1, nomeasure: true, levels: [], orbit: { t: q(1300, 560, 0), r: 210, az: .3, el: .5, max: 480 },
     keys: [{ p: 0, pos: [0, 330, 4], look: [0, 0, 0], fov: 60 }, { p: .22, pos: q(700, 1300, 120), look: q(900, 560, 0), fov: 46 }, { p: .42, pos: q(1190, 260, 34), look: q(1650, 230, 4), fov: 52 }, { p: .58, pos: q(1372, 330, 12), look: q(1412, 600, 6), fov: 54 }, { p: .76, pos: q(1398, 556, 2), look: q(1436, 690, 5.6), fov: 56 }, { p: .92, pos: q(1434, 676, 1.9), look: q(1470, 900, 2.6), fov: 58 }, { p: 1, pos: q(1455, 822, 2.6), look: q(1330, 1100, 2.4), fov: 56 }],
   };
 }
@@ -59,7 +62,8 @@ export function buildTree() {
   // hotel wing beyond
   for (let f = 0; f < 6; f++) { const y = f * 3.2 - 7; base.box('fac', -46, 2, y + 2.7, y + 3.2, -52, -46, f % 2 === 0); for (let i = 0; i < 12; i++) { base.box('fac', -46 + i * 4, -45.2 + i * 4, y, y + 2.7, -52, -46.4, false); base.box('win', -45.2 + i * 4, -42 + i * 4, y, y + 2.7, -51, -50.9, false); base.box('rail', -45.2 + i * 4, -42 + i * 4, y + .9, y + .96, -46.2, -46.1, false); } } base.box('fac', -47, 3, 12.1, 13, -53, -45);
   root.add(base.finish(), ground('stucco', '#5b5346', 160, -9)); const L = M;
-  return { root, fx, stage: { ropes, halos, plants, led: L.led, halo: L.halo }, place: { lat: 34.065, lon: -4.975, tz: 1, name: 'Fez' }, day: 170, hour: 17, top: 9, nomeasure: true, levels: [], orbit: { t: [0, 3, 0], r: 15, az: .5, el: .12 }, walk: { p: [-3, 9], y: 0, yaw: Math.PI },
+  const fl = []; for (const [x, z, q] of [[0, 0, 1], [3.9, -8.6, .86], [-1.4, -12.6, .8]]) for (let i = 0; i < 5; i++) { const y = 1.4 + i * 1.15; fl.push({ p: [[x - 12, y + .3, z + 5 - i], [x - 5, y, z + 2], [x - 1, y, z + .4], [x + 1, y + .3, z - .3], [x + 5, y + .9, z - 1.4], [x + 13, y + 2, z - 3]], n: 14, sp: [.6, .5, 1.2], h: [0, .3] }); } const air = airflow(fl); root.add(air);
+  return { root, air: air.material, fx, stage: { ropes, halos, plants, led: L.led, halo: L.halo }, place: { lat: 34.065, lon: -4.975, tz: 1, name: 'Fez' }, day: 170, hour: 17, top: 9, nomeasure: true, levels: [], orbit: { t: [0, 3, 0], r: 15, az: .5, el: .12 }, walk: { p: [-3, 9], y: 0, yaw: Math.PI },
     keys: [{ p: 0, pos: [-7.8, 1.6, 9.6], look: [0, 3.4, 0], fov: 50 }, { p: .3, pos: [-4.6, 1.2, 5.6], look: [0, 4.4, 0], fov: 58 }, { p: .5, pos: [1.6, 1.5, 3.3], look: [-.1, 5.8, 0], fov: 74 }, { p: .7, pos: [5.4, 2.1, 6.4], look: [0, 3.9, 0], fov: 56 }, { p: 1, pos: [-6.6, 2.1, 10.8], look: [.6, 3.3, -3], fov: 52 }] };
 }
 

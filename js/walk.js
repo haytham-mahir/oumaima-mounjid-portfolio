@@ -1,7 +1,7 @@
 // First-person body: gravity, solid walls and stairs, doors, seats, things to carry, a working lift.
-import { THREE, U } from './kit.js?v=10';
+import { THREE, U } from './kit.js?v=12';
 import { MeshBVH } from '../vendor/three-mesh-bvh.js';
-import { place, swing } from './props.js?v=10';
+import { place, swing } from './props.js?v=12';
 const R = .25, TALL = 1.74, EYE = 1.62, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export function collider(fx) { let n = 0; for (const a of fx.solids) n += a.length; const p = new Float32Array(n); let o = 0; for (const a of fx.solids) { p.set(a, o); o += a.length; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return new MeshBVH(g); }
 export class Walker {
@@ -18,6 +18,8 @@ export class Walker {
   go(x, y, z, yaw) { this.stand(); this.pos.set(x, y + .02, z); this.vel.set(0, 0, 0); this.yaw = yaw; this.pitch = 0; const h = this.down(x, y + 1.2, z, 6); if (h != null) this.pos.y = h; this.eyeY = this.pos.y; }
   down(x, y, z, far) { this.ray.origin.set(x, y, z); this.ray.direction.set(0, -1, 0); const h = this.bvh.raycastFirst(this.ray, THREE.DoubleSide); return h && h.distance < far ? h.point.y : null; }
   hit(o, dir) { this.ray.origin.copy(o); this.ray.direction.copy(dir); return this.bvh.raycastFirst(this.ray, THREE.DoubleSide); }
+  // kerbs, thresholds and stairs are simply walked: the foot finds the next tread and the body follows
+  stepUp(wx, wz) { const l = Math.hypot(wx, wz); if (l < .25) return; const p = this.pos, ux = wx / l, uz = wz / l; for (const [f, s] of [[.31, 0], [.31, .16], [.31, -.16]]) { const h = this.down(p.x + ux * f - uz * s, p.y + .5, p.z + uz * f + ux * s, .5); if (h == null) continue; const r = h - p.y; if (r < .025 || r > .43) continue; const top = this.down(p.x + ux * f, h + TALL + .05, p.z + uz * f, TALL); if (top != null && top > h + .06) continue; p.y = h + .004; p.x += ux * .012; p.z += uz * .012; this.ground = true; this.vel.y = 0; return; } }
   collide() {
     const s = this.seg; s.start.set(this.pos.x, this.pos.y + R, this.pos.z); s.end.set(this.pos.x, this.pos.y + (this.low ? 1.1 : TALL) - R, this.pos.z); this.box.makeEmpty(); this.box.expandByPoint(s.start); this.box.expandByPoint(s.end); this.box.min.addScalar(-R); this.box.max.addScalar(R); const { a, b, d } = this;
     this.bvh.shapecast({ intersectsBounds: (x) => x.intersectsBox(this.box), intersectsTriangle: (t) => { const q = t.closestPointToSegment(s, a, b); if (q < R) { const k = R - q; d.copy(b).sub(a); if (d.lengthSq() < 1e-12) return; d.normalize(); s.start.addScaledVector(d, k); s.end.addScaledVector(d, k); } } });
@@ -33,7 +35,7 @@ export class Walker {
     if (this.sit) { if (l > .2 || k.jump) this.stand(); }
     if (!this.sit) {
       this.low = k.crouch; const wx = (Math.sin(this.yaw) * f - Math.cos(this.yaw) * s) * run, wz = (Math.cos(this.yaw) * f + Math.sin(this.yaw) * s) * run, q = 1 - Math.exp(-dt * (this.ground ? 11 : 2)); this.vel.x += (wx - this.vel.x) * q; this.vel.z += (wz - this.vel.z) * q; if (k.jump && this.ground) { this.vel.y = 3.4; this.ground = false; k.jump = 0; }
-      const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n; for (let i = 0; i < n; i++) { const was = this.ground, x0 = this.pos.x, y0 = this.pos.y, z0 = this.pos.z; this.vel.y -= 9.8 * h; this.pos.addScaledVector(this.vel, h); this.soft(); const dy = this.collide(); this.ground = dy > Math.abs(h * this.vel.y * .25) && this.vel.y <= .01; if (this.ground) this.vel.y = 0; else if (was && this.vel.y <= 0) { const g = this.down(this.pos.x, this.pos.y + .3, this.pos.z, .62); if (g != null) { this.pos.y = g; this.vel.y = 0; this.ground = true; } } else if (dy < -1e-4 && this.vel.y > 0) this.vel.y = 0; if (this.pos.y < -6 || !isFinite(this.pos.x)) { this.pos.set(x0, Math.max(y0, 0) + 1, z0); this.vel.set(0, 0, 0); } }
+      const n = Math.max(1, Math.ceil(dt / .009)), h = dt / n; for (let i = 0; i < n; i++) { const was = this.ground, x0 = this.pos.x, y0 = this.pos.y, z0 = this.pos.z; this.vel.y -= 9.8 * h; this.pos.addScaledVector(this.vel, h); this.soft(); const dy = this.collide(); this.ground = dy > Math.abs(h * this.vel.y * .25) && this.vel.y <= .01; if ((was || this.ground) && this.vel.y <= .01) this.stepUp(wx, wz); if (this.ground) this.vel.y = 0; else if (was && this.vel.y <= 0) { let g = this.down(this.pos.x, this.pos.y + .3, this.pos.z, .74); const l = Math.hypot(wx, wz); if (l > .25) for (const e of [.13, .24, .31]) { const a = this.down(this.pos.x + wx / l * e, this.pos.y + .06, this.pos.z + wz / l * e, .5); if (a != null && (g == null || a > g)) g = a; } if (g != null) { this.pos.y = g; this.vel.y = 0; this.ground = true; } } else if (dy < -1e-4 && this.vel.y > 0) this.vel.y = 0; if (this.pos.y < -6 || !isFinite(this.pos.x)) { this.pos.set(x0, Math.max(y0, 0) + 1, z0); this.vel.set(0, 0, 0); } }
       const v = Math.hypot(this.vel.x, this.vel.z); if (this.ground && v > .4) { this.bob += dt * v * 1.55; const st = Math.floor(this.bob / Math.PI * 2 * .72); if (st !== this.step) { this.step = st; this.ui.sound?.('step', cl(v / 4, .3, 1)); } }
       this.eye += ((k.crouch ? 1.02 : EYE) - this.eye) * Math.min(1, dt * 9); this.eyeY += (this.pos.y - this.eyeY) * Math.min(1, dt * (Math.abs(this.pos.y - this.eyeY) > .6 ? 60 : 13)); this.amp = (this.amp || 0) + ((this.ground ? Math.min(1, v / 2) : 0) - (this.amp || 0)) * Math.min(1, dt * 6);
     }

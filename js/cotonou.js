@@ -1,6 +1,6 @@
 // Art Gallery District and Boutiques building. Both follow circular grids; radii and bay angles come from the plans.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=10';
-import { Fx } from './props.js?v=10';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed, airflow, treeline } from './kit.js?v=12';
+import { Fx } from './props.js?v=12';
 const polar = (R0) => (t, r) => [Math.sin(t) * r, R0 - Math.cos(t) * r];
 export function sector(k, P, key, r0, r1, t0, t1, a, b, n, edges = true) { // a:[ybot,ytop] at r0, b at r1
   const q = []; const tri = (...p) => p.forEach((v) => q.push(...v)); const W = (t, r, y) => { const p = P(t, r); return [p[0], y, p[1]]; }; const e = [];
@@ -70,12 +70,14 @@ export function buildGallery() {
   root.add(palms(pal), trees(tr, '#4c6a30'), shrubs(sh, '#3f6e38'), shrubs(fl, '#b3315c', 'small'));
   root.add(sheet('assets/gallery-plan.webp', 1848 / S, 987 / S, (924 - 1019) / S, R0 + (493.5 - 2041) / S, 0, .02));
   const at = (g, r, y) => { const p = P(T(g), r); return [p[0], y, p[1]]; };
+  // the sea breeze slides under the canopy, crosses the galleries and leaves through the fins; warm air slips out below the canopy
+  const flows = []; for (let g = 13.2; g < 23; g += .55) flows.push({ p: [at(g, 104, 2.2), at(g, 116, 2.4), at(g, 124, 1.9), at(g, 131, 1.7), at(g, 139, 2.2), at(g, 150, 3.4)], n: 15, sp: [.9, .7, .9], h: [0, .35] }, { p: [at(g, 137, 3.2), at(g, 130, 3.3), at(g, 125.6, 4), at(g, 121, 5.4), at(g, 114, 6.2), at(g, 106, 9.5)], n: 8, sp: [.8, .2, .8], h: [.55, 1] }); const air = airflow(flows); root.add(air, treeline(222, 16));
   return {
-    root, fx, board: [bx, bz], vol: { min: [-80, -.5, -20], size: [146, 8, 60], cell: .5 }, lampC: '#ffe6c6', lampK: 1, place: { lat: 6.36, lon: 2.43, tz: 1, name: 'Cotonou' }, day: 20, hour: 15.9, top: 8, fillFrom: -1.5, levels: [['Ground', 0], ['Roof terrace', 3.95], ['Parapet', 4.55], ['Canopy', 6]],
+    root, air: air.material, flag: [0, -21.5], fx, board: [bx, bz], vol: { min: [-80, -.5, -20], size: [146, 8, 60], cell: .5 }, lampC: '#ffe6c6', lampK: 1, place: { lat: 6.36, lon: 2.43, tz: 1, name: 'Cotonou' }, day: 20, hour: 15.9, top: 8, fillFrom: -1.5, levels: [['Ground', 0], ['Roof terrace', 3.95], ['Parapet', 4.55], ['Canopy', 6]],
     cutAxis: { n: [1, 0, 0], from: -90, to: 80, at: -47 }, orbit: { t: [0, 2, 6], r: 95, az: .2, el: .5 }, walk: { p: at(13, 122.8, 0).filter((_, i) => i !== 1), y: 0, yaw: Math.PI * .52 },
     keys: [
-      { p: 0, pos: [0, 128, 24], look: [0, 0, 12], fov: 46 }, { p: .2, pos: [0, 96, 62], look: [0, 0, 10], fov: 46 }, { p: .4, pos: [-58, 24, 74], look: [2, 1, 4], fov: 44 },
-      { p: .56, pos: [-19, 1.7, 37], look: [2, 4.2, 2], fov: 58 }, { p: .7, pos: at(9.5, 121.6, 1.7), look: at(14, 122.4, 2.5), fov: 64 }, { p: .86, pos: at(13, 122.6, 1.65), look: at(18, 124.4, 2.1), fov: 64 }, { p: .93, pos: at(11.9, 128.4, 1.65), look: at(9, 131.6, 1.6), fov: 66 }, { p: 1, pos: at(11.2, 129.2, 1.65), look: at(8.4, 131.4, 1.6), fov: 66 }],
+      { p: 0, pos: [0, 128, 24], look: [0, 0, 12], fov: 46 }, { p: .16, pos: [0, 96, 62], look: [0, 0, 10], fov: 46 }, { p: .32, pos: [-58, 24, 74], look: [2, 1, 4], fov: 44 },
+      { p: .44, pos: [-19, 1.7, 37], look: [2, 4.2, 2], fov: 58 }, { p: .53, pos: at(9.5, 121.6, 1.7), look: at(14, 122.4, 2.5), fov: 64 }, { p: .62, pos: at(13, 122.6, 1.65), look: at(18, 124.4, 2.1), fov: 64 }, { p: .73, pos: [-27, 11, 13], look: [4, 2.6, -5], fov: 46 }, { p: .8, pos: [-19, 4.6, -4.5], look: [4, 2.9, -6.5], fov: 50 }, { p: .89, pos: [-15, 3.6, -5], look: [4, 2.8, -7], fov: 50 }, { p: .96, pos: at(11.9, 128.4, 1.65), look: at(9, 131.6, 1.6), fov: 66 }, { p: 1, pos: at(11.2, 129.2, 1.65), look: at(8.4, 131.4, 1.6), fov: 66 }],
   };
 }
 
@@ -119,10 +121,12 @@ export function buildBoutiques() {
   const sh = [], pal = []; for (const [a, b] of patios) { for (let i = 0; i < 22; i++) { const p = P(T(a + rnd() * (b - a)), Y[3] + .6 + rnd() * 7); sh.push([p[0], p[1], .7 + rnd() * .8]); } } for (const i of [3.5, 6.5]) for (let j = 0; j < 9; j++) { const p = P(T(i + rnd() * .5 - .25), (i === 3.5 ? Y[5] : Y[1]) + 1 + rnd() * 7.5); sh.push([p[0], p[1], .7 + rnd() * .5]); } for (const [i, r] of [[2, 202], [5.6, 201.5], [6.5, 203], [7, 199.8], [11, 202], [3.5, 213], [6.5, 190]]) { const p = P(T(i), r); pal.push([p[0], p[1], 6 + rnd() * 2.6]); }
   const bed = new Kit({ g: mat('grass', '#5d7a38', { nopoche: true }) }); for (const [a, b] of patios) sector(bed, P, 'g', Y[3] + .5, Y[4] - .5, T(a + .1), T(b - .1), [0, .05], [0, .05], 10, false); root.add(bed.finish());
   const tr = []; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.28, r = 74 + rnd() * 34; tr.push([Math.cos(a) * r * 1.2, Math.sin(a) * r, 9 + rnd() * 5, 4 + rnd() * 2]); }
-  root.add(shrubs(sh, '#3f6e38'), palms(pal), trees(tr, '#4c6a30', .8)); const S = 16.45; root.add(sheet('assets/boutiques-plan.webp', 1678 / S, 1087 / S, (839 - 826) / S, (543.5 - 561.5) / S, 0, .09));
+  root.add(shrubs(sh, '#3f6e38'), palms(pal), trees(tr, '#4c6a30', .8), treeline(222, 16));
+  // patios breathe: air enters through the arcades, crosses the shops and climbs out of the double-height courts
+  const flows = []; for (const i of [5.75, 6.5, 7.6, 8.4, 10.6, 11.6]) for (const y of [1.3, 5.2]) { const q = (r, h) => { const p = P(T(i), r); return [p[0], h, p[1]]; }; flows.push({ p: [q(172, y + .6), q(182, y), q(190, y), q(197, y + .2), q(200.5, y + 2.5), q(201.5, 15)], n: 26, sp: [1.6, .6, 1.2], h: [0, .9] }, { p: [q(231, y + .6), q(221, y), q(213, y), q(206, y + .2), q(203, y + 2.5), q(202, 15)], n: 26, sp: [1.6, .6, 1.2], h: [0, .9] }); } const air = airflow(flows); root.add(air); const S = 16.45; root.add(sheet('assets/boutiques-plan.webp', 1678 / S, 1087 / S, (839 - 826) / S, (543.5 - 561.5) / S, 0, .09));
   return {
-    root, fx, split: [0, 3.95], vol: { min: [-46.2, -.4, -24.3], size: [92.25, 9.45, 48.6], cell: .45 }, lampC: '#ffe6c6', lampK: 1, units, floors, roof, place: { lat: 6.36, lon: 2.43, tz: 1, name: 'Cotonou' }, day: 20, hour: 10.2, top: 10, levels: [['Ground', 0], ['First floor', 3.95], ['Roof', 7.9], ['Parapet', 8.5]],
+    root, air: air.material, flag: [-6, 17.5], fx, split: [0, 3.95], vol: { min: [-46.2, -.4, -24.3], size: [92.25, 9.45, 48.6], cell: .45 }, lampC: '#ffe6c6', lampK: 1, units, floors, roof, place: { lat: 6.36, lon: 2.43, tz: 1, name: 'Cotonou' }, day: 20, hour: 10.2, top: 10, levels: [['Ground', 0], ['First floor', 3.95], ['Roof', 7.9], ['Parapet', 8.5]],
     cutAxis: { n: [1, 0, 0], from: -46, to: 46, at: -8 }, orbit: { t: [0, 3, 0], r: 78, az: .5, el: .55 }, walk: { p: [-13, 5.1], y: 0, yaw: Math.PI * .55 },
-    keys: [{ p: 0, pos: [46, 40, 58], look: [2, 2, 0], fov: 42 }, { p: .3, pos: [44, 44, 66], look: [-4, 6, 0], fov: 46 }, { p: .7, pos: [28, 52, 62], look: [-5, 6, 2], fov: 46 }, { p: .88, pos: [-27, 1.65, 6.6], look: [0, 3.2, 1], fov: 68 }, { p: 1, pos: [-13, 1.65, 5.1], look: [6, 3.6, -2.4], fov: 70 }],
+    keys: [{ p: 0, pos: [46, 40, 58], look: [2, 2, 0], fov: 42 }, { p: .22, pos: [44, 44, 66], look: [-4, 6, 0], fov: 46 }, { p: .5, pos: [28, 50, 62], look: [-5, 8, 2], fov: 46 }, { p: .64, pos: [-46, 13, 16], look: [-4, 3.6, 0], fov: 46 }, { p: .72, pos: [-50, 6.4, 5], look: [-4, 4.6, 0], fov: 46 }, { p: .82, pos: [-46, 5.8, 2], look: [-4, 4.6, 0], fov: 46 }, { p: .93, pos: [-27, 1.65, 6.6], look: [0, 3.2, 1], fov: 68 }, { p: 1, pos: [-13, 1.65, 5.1], look: [6, 3.6, -2.4], fov: 70 }],
   };
 }

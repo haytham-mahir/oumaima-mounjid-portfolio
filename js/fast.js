@@ -1,7 +1,7 @@
 // Faculty of Science & Technology. Local axes follow the ground-floor plan: +x plan right (west), +z plan down (north).
 // Grid lines, levels and room positions are read from the 1:200 plan and 1:150 section.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=10';
-import { Fx } from './props.js?v=10';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed, airflow, treeline } from './kit.js?v=12';
+import { Fx } from './props.js?v=12';
 export const LEVELS = [['Ground', 0], ['Mezzanine', 3], ['Level 1', 6], ['Level 2', 9.4], ['Level 3', 12.8], ['Level 4', 16.2], ['Terrace', 19.6]];
 const G = { 1: -16.93, 2: -13.45, 3: -10.13, 4: -5.96, 5: -.37, 6: 4.5, 7: 9.4, 8: 11.15, 9: 16.93, A: -22.49, C: -16.42, D: -10.27, E: -4.42, F: -1.13, G: .69, H: 9.76, I: 12.8, J: 14.99, K: 18.46, L: 22.49 };
 const S = THREE.Shape, v2 = (x, y) => new THREE.Vector2(x, y);
@@ -9,13 +9,13 @@ const S = THREE.Shape, v2 = (x, y) => new THREE.Vector2(x, y);
 export function build() {
   reseed(11); const fx = new Fx();
   const M = {
-    court: mat('pave', '#a8a096', { stain: .1 }), ochre: mat('stucco', '#b9693f', { stain: .16 }), white: mat('concrete', '#dcdcd8', { stain: .14 }), grey: mat('concrete', '#8d9094', { stain: .1 }), slab: mat('concrete', '#bcbbb6'), int: mat('plaster', '#ece8df'), ceil: mat('plaster', '#f1efe9'), wood: mat('wood', '#b98247'), floor: mat('deck', '#c08a50'), terr: mat('terrazzo', '#cfcac0', { rough: 1.1 }), acou: mat('wood', '#a87445', { tile: 1.6 }), oak: mat('oak', '#b98a56'),
+    court: mat('pave', '#a8a096', { stain: .1 }), ochre: mat('stucco', '#ae6a47', { stain: .16 }), white: mat('concrete', '#dcdcd8', { stain: .14 }), grey: mat('concrete', '#8d9094', { stain: .1 }), slab: mat('concrete', '#bcbbb6'), int: mat('plaster', '#ece8df'), ceil: mat('plaster', '#f1efe9'), wood: mat('wood', '#b98247'), floor: mat('deck', '#c08a50'), terr: mat('terrazzo', '#cfcac0', { rough: 1.1 }), acou: mat('wood', '#a87445', { tile: 1.6 }), oak: mat('oak', '#b98a56'),
     win: mat('glass', '#a9c4cc', { opacity: .14, roughness: .03, metalness: .25, nopoche: true, depthWrite: false }), frame: mat('metal', '#4a2c22', { roughness: .45, metalness: .3 }), alu: mat('metal', '#6d7175', { roughness: .4, metalness: .6 }), screen: mat('screen', '#d9dcde', { roughness: .4, metalness: .5 }), frost: mat('glass', '#eef4f4', { opacity: .30, roughness: .5, nopoche: true, depthWrite: false }), dark: mat('plain', '#22262c'), tile: mat('marble', '#e4eef0', { tile: 1.2 }), matw: mat('fabric', '#3a3430', { tile: .5 }),
   };
   const k = new Kit(M, fx), ex = G[1], g4 = G[4], g5 = G[5], g7 = G[7], UP = [6, 9.4, 12.8, 16.2], SX = [.95, 3.1, 4.4], SZ = [-14.55, -13.4, -11.55, -10.38];
   // --- floors
   const sl = (x0, x1, z0, z1, y, fin = 'terr') => { k.box('slab', x0, x1, y - .3, y - .012, z0, z1); k.box(fin, x0, x1, y - .012, y, z0, z1, false); };
-  k.box('court', ex - 1.6, G[9] + .3, -.35, -.03, G.A - .5, G.L + .3); k.box('terr', ex, g4, -.04, 0, G.A, G.F, false); k.box('terr', g5, g7, -.04, 0, G.A, G.J, false); k.box('terr', -11.9, g4, -.04, 0, .8, 5.3, false); k.box('terr', G[2], g4, -.04, 0, 5.3, G.I, false); k.box('terr', G[8], G[9], -.04, 0, G.H, G.L, false);
+  k.box('court', ex - 1.6, G[9] + .3, -.35, -.03, G.A - .5, G.L + .3); k.box('court', ex - 2, G[9] + .7, -.35, -.18, G.A - .9, G.L + .72); k.box('terr', ex, g4, -.04, 0, G.A, G.F, false); k.box('terr', g5, g7, -.04, 0, G.A, G.J, false); k.box('terr', -11.9, g4, -.04, 0, .8, 5.3, false); k.box('terr', G[2], g4, -.04, 0, 5.3, G.I, false); k.box('terr', G[8], G[9], -.04, 0, G.H, G.L, false);
   k.box('floor', g4, g5, -.03, .0, G.A, G.J + 1.2, false); k.box('floor', g5, G[8], -.03, .001, G.I, G.J, false); k.box('floor', g7, G[8], -.03, .001, -5, G.L, false); k.box('floor', -15, g4, -.03, .001, G.F, .8, false); k.box('matw', -4.6, -1.8, 0, .008, G.J - .4, G.J + .7, false);
   for (const y of [...UP, 19.6]) {
     const f = y > 19 ? 'slab' : 'terr'; sl(ex, g4, G.A, G.F, y, f); sl(-11.9, g4, .8, 5.3, y, f); sl(G[2], g4, 5.3, G.I, y, f); sl(g5, g7, G.D - .1, G.J, y, f); sl(g5, G[6], G.A, SZ[0] - .1, y, f); sl(g5, SX[0], SZ[0] - .1, G.D - .1, y, f);
@@ -121,14 +121,8 @@ export function build() {
   const sh = []; for (let i = 0; i < 26; i++) sh.push([ex - 2.1 - rnd() * .7, G.A + i * .82, .55 + rnd() * .5, -.35]); for (let i = 0; i < 12; i++) sh.push([-14 + i * .8, G.I + 3.4 + rnd(), .5 + rnd() * .5, -.35]); const inp = fx.props.filter((p) => p.type === 'potplant').map((p) => [p.x, p.z, .95 * p.s, p.y + .4 * p.s]); root.add(shrubs(sh, '#6f8f58', 'palm'), shrubs(inp, '#5f8a4a')); fx.grass = { y: -.36, not: (x, z) => Math.abs(x) < 31.2 && Math.abs(z) < 31.2, c: '#6f7f45' };
   root.add(sheet('assets/fast-plan.webp', 1894 / 27.35, 1402 / 27.35, (947 - 980) / 27.35, (701 - 705) / 27.35, 0, .03));
   // --- air: enters low through the facades, rises through the atrium
-  const N = 1500, pos = new Float32Array(N * 3), a = new Float32Array(N * 3); for (let i = 0; i < N; i++) { a[i * 3] = rnd(); a[i * 3 + 1] = rnd(); a[i * 3 + 2] = rnd(); }
-  const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ag.setAttribute('s', new THREE.BufferAttribute(a, 3));
-  const am = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.time, on: { value: 0 } },
-    vertexShader: `attribute vec3 s;uniform float uTime;varying float q,k;void main(){float t=fract(s.x+uTime*(.045+.03*s.z));q=t;float side=s.y<.5?-1.:1.;float z=mix(-21.,12.,s.z);vec3 p;
-      float enter=side<0.?-24.:16.;float mid=-3.16+side*mix(.2,2.2,fract(s.y*7.));if(t<.35){float u=t/.35;p=vec3(mix(enter,mid,u),mix(1.6+3.*fract(s.y*13.),2.4,u),z);}else{float u=(t-.35)/.65;p=vec3(mid+sin(u*9.+s.y*40.)*.5,2.4+u*u*24.+u*3.,z+cos(u*7.+s.x*30.)*.5);}
-      k=t<.35?0.:1.;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(210./-m.z,2.,11.);}`,
-    fragmentShader: `uniform float on;varying float q,k;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d)*smoothstep(0.,.08,q)*smoothstep(1.,.8,q)*on;if(a<.01)discard;vec3 c=mix(vec3(.16,.42,.95),vec3(1.,.42,.12),smoothstep(.2,.75,q));gl_FragColor=vec4(c*1.2,a*.9);}` });
-  const air = new THREE.Points(ag, am); air.frustumCulled = false; air.raycast = () => {}; air.renderOrder = 6; root.add(air);
+  const flows = []; for (const y of [.9, 7.2, 10.6, 14]) for (const z of [-17, -9, 2, 10]) { flows.push({ p: [[-27, y + 1, z], [-18, y + .8, z], [-10, y + .9, z], [-5, y + 1.2, z], [-3.6, y + 5, z + 1], [-3.2, 26, z + 2]], n: 26, sp: [.5, .5, 2.4], h: [0, .85], v: .9 }, { p: [[20, y + 1, z], [12, y + .8, z], [4.5, y + .9, z], [-1, y + 1.2, z], [-2.8, y + 5, z], [-3.1, 26, z + 1]], n: 20, sp: [.5, .5, 2.4], h: [0, .85], v: .9 }); } flows.push({ p: [[-3.2, 2, 8], [-3.2, 9, 5], [-3.2, 18, 2], [-3.1, 30, 1]], n: 130, sp: [1.7, 1, 6], h: [.3, 1], v: 1.2 });
+  const air = airflow(flows), am = air.material; root.add(air, treeline(212, 15));
   root.rotation.y = Math.PI;
   return {
     root, air: am, fx, split: [0, 6, 9.4, 12.8, 16.2, 19.6], vol: { min: [-19.2, -.6, -23.6], size: [36.8, 24.4, 46.8], cell: .4 }, lampC: '#ffe3bd', lampK: 1, place: { lat: 6.42, lon: 2.34, tz: 1, name: 'Abomey-Calavi' }, day: 330, hour: 17.55, top: 24, levels: LEVELS,
