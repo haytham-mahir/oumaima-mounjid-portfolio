@@ -3,15 +3,15 @@ import { EffectComposer } from '../vendor/EffectComposer.js';
 import { RenderPass } from '../vendor/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/OutputPass.js';
-import { PHONE, startTextures, U, clip, solar, skyAt, makeSky, makeGrass } from './kit.js?v=9';
-import { furnish, cull } from './props.js?v=9';
+import { PHONE, startTextures, U, clip, solar, skyAt, makeSky, makeGrass } from './kit.js?v=10';
+import { furnish, cull } from './props.js?v=10';
 // big extras arrive only where they are used: contact shadows on computers, the walking body after the first picture on phones
-let Walker = null, walkP = null; const walkSoon = () => walkP ||= import('./walk.js?v=9').then((m) => { Walker = m.Walker; });
+let Walker = null, walkP = null; const walkSoon = () => walkP ||= import('./walk.js?v=10').then((m) => { Walker = m.Walker; });
 const N8AOPass = PHONE ? null : (await Promise.all([import('../vendor/N8AO.js'), walkSoon()]))[0].N8AOPass;
-import { build as fast } from './fast.js?v=9';
-import { buildGallery, buildBoutiques } from './cotonou.js?v=9';
-import { build as riad } from './riad.js?v=9';
-import { buildOuidah, buildTree, buildBoard, buildRooms, MATERIALS } from './places.js?v=9';
+import { build as fast } from './fast.js?v=10';
+import { buildGallery, buildBoutiques } from './cotonou.js?v=10';
+import { build as riad } from './riad.js?v=10';
+import { buildOuidah, buildTree, buildBoard, buildRooms, MATERIALS } from './places.js?v=10';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const tr = (s) => window.__tr ? window.__tr(s) : s; // the visitor's language, on phones
@@ -63,9 +63,9 @@ function start() {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { get(e.target.dataset.scene); io.unobserve(e.target); } }), { rootMargin: '140% 0px' }); stages.forEach((s) => io.observe(s.el));
 
   // ---- pre-calculated light: two volumes per building, sky visibility and lamp light, both with bounces
-  async function light3d(o, k) { if (low) return lightLite(o, k); try { const res = await fetch(`gi/${k}.bin?v=9`); if (!res.ok) return; const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), n = d[0] * d[1] * d[2]; o.gi = [0, 1].map((j) => { const a = new Uint8Array(n * 4); for (let c = 0; c < 4; c++) { const off = (j * 4 + c) * n; for (let i = 0; i < n; i++) a[i * 4 + c] = raw[off + i]; } const t = new THREE.Data3DTexture(a, ...d); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }); o.dim = d; } catch (e) { console.warn('[light]', k, e.message); } }
+  async function light3d(o, k) { if (low) return lightLite(o, k); try { const res = await fetch(`gi/${k}.bin?v=10`); if (!res.ok) return; const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), n = d[0] * d[1] * d[2]; o.gi = [0, 1].map((j) => { const a = new Uint8Array(n * 4); for (let c = 0; c < 4; c++) { const off = (j * 4 + c) * n; for (let i = 0; i < n; i++) a[i * 4 + c] = raw[off + i]; } const t = new THREE.Data3DTexture(a, ...d); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }); o.dim = d; } catch (e) { console.warn('[light]', k, e.message); } }
   // the phone's copy is one picture holding every slice, about a fifth of the size
-  async function lightLite(o, k) { try { const im = new Image(); im.src = `gi/m/${k}.webp?v=9`; await im.decode(); const v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), [dx, dy, dz] = d, cols = Math.max(1, Math.floor(2600 / dx)), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); o.gi = []; for (let j = 0; j < 2; j++) { const a = new Uint8Array(dx * dy * dz * 4); for (let h = 0; h < 4; h++) { await tick(); for (let z = 0; z < dz; z++) { const n = (j * 4 + h) * dz + z, px = x.getImageData(n % cols * dx, Math.floor(n / cols) * dy, dx, dy).data; let q = z * dx * dy * 4 + h; for (let i = 0; i < px.length; i += 4, q += 4) a[q] = px[i + 1]; } } const t = new THREE.Data3DTexture(a, dx, dy, dz); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; o.gi.push(t); } c.width = 0; o.dim = d; } catch (e) { o.gi = null; console.warn('[light]', k, e.message); } }
+  async function lightLite(o, k) { try { const im = new Image(); im.src = `gi/m/${k}.webp?v=10`; await im.decode(); const v = o.vol, d = v.size.map((q) => Math.round(q / v.cell)), [dx, dy, dz] = d, cols = Math.max(1, Math.floor(2600 / dx)), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); o.gi = []; for (let j = 0; j < 2; j++) { const a = new Uint8Array(dx * dy * dz * 4); for (let h = 0; h < 4; h++) { await tick(); for (let z = 0; z < dz; z++) { const n = (j * 4 + h) * dz + z, px = x.getImageData(n % cols * dx, Math.floor(n / cols) * dy, dx, dy).data; let q = z * dx * dy * 4 + h; for (let i = 0; i < px.length; i += 4, q += 4) a[q] = px[i + 1]; } } const t = new THREE.Data3DTexture(a, dx, dy, dz); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; o.gi.push(t); } c.width = 0; o.dim = d; } catch (e) { o.gi = null; console.warn('[light]', k, e.message); } }
   const vI = new THREE.Vector3(); function useLight(w) { const on = !!w.gi; U.vol.value = on ? 1 : 0; if (on) { U.volS.value = w.gi[0]; U.volL.value = w.gi[1]; U.vMin.value.fromArray(w.vol.min); U.vSize.value.set(w.dim[0] * w.vol.cell, w.dim[1] * w.vol.cell, w.dim[2] * w.vol.cell); U.vCell.value = w.vol.cell; U.vInv.value.copy(w.root.matrixWorld).invert(); } if (w.lampC) U.lampC.value.set(w.lampC); }
   // eyes adapt: how bright is it where the camera stands
   let eyeAdapt = 1; function adapt(w, k, dt) { let s = .5, l = 0; if (w.gi) { vI.copy(cam.position).applyMatrix4(U.vInv.value); const i = w.vol, q = [0, 1, 2].map((a) => Math.floor((vI.getComponent(a) - i.min[a]) / i.cell)); if (q.every((v, a) => v >= 0 && v < w.dim[a])) { const n = ((q[2] * w.dim[1] + q[1]) * w.dim[0] + q[0]) * 4, a = w.gi[0].image.data[n] / 255, b = w.gi[1].image.data[n] / 255; s = a * a * 1.2; l = b * b * 6; } } const lum = s * k.env * mix(.95, .12, k.night) + l * U.lamp.value * .62 + .012, t = cl(Math.pow(mix(.62, .46, k.night) / lum, .62), .72, w.warm ? mix(3, 1.7, k.night) : 5); eyeAdapt += (t - eyeAdapt) * (dirty || window.__d ? 1 : Math.min(1, dt * 1.9)); return eyeAdapt; }
