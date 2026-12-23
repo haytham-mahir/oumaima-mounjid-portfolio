@@ -74,7 +74,7 @@ picture{display:contents}picture source{display:none}#sketch,#pbar{display:none}
 .phone .bar{padding-top:max(.7rem,env(safe-area-inset-top))}.phone .bar button{min-height:2.75rem;padding-inline:.95rem}.phone .enter{min-height:3rem}
 .phone #menu{overflow:auto}
 @media (orientation:portrait){.phone #sketch{display:block;position:absolute;z-index:-1;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;--k:0;--y:calc(65.5% - var(--k)*38.5%);transition:opacity .9s .35s}
-.phone #sketch i{position:absolute;inset:0;background:var(--ink);-webkit-mask:url(../assets/m/sketch.webp?v=8) center/auto 100% no-repeat;mask:url(../assets/m/sketch.webp?v=8) center/auto 100% no-repeat;clip-path:inset(var(--y) 0 0 0)}
+.phone #sketch i{position:absolute;inset:0;background:var(--ink);-webkit-mask:url(../assets/m/sketch.webp?v=9) center/auto 100% no-repeat;mask:url(../assets/m/sketch.webp?v=9) center/auto 100% no-repeat;clip-path:inset(var(--y) 0 0 0)}
 .phone #sketch b{position:absolute;left:0;right:0;top:var(--y);height:0;border-top:1.5px solid var(--level);font-weight:500;color:var(--level);transition:opacity .4s}.phone #sketch u{position:absolute;left:var(--pad);top:-.72rem;border:.45rem solid transparent;border-top:.68rem solid var(--level);border-bottom:0}.phone #sketch span{position:absolute;left:calc(var(--pad) + 1.3rem);bottom:.1rem;font-variant-numeric:tabular-nums;font-size:.98rem}
 .phone #sketch.done b,.phone.live #sketch{opacity:0}.phone #top .loading{display:none}}
 .phone.nogl #sketch{display:none}
@@ -99,3 +99,25 @@ picture{display:contents}picture source{display:none}#sketch,#pbar{display:none}
 @media (max-width:600px){.phone #labels .lv{min-width:0;padding-right:.4rem;font-size:.86rem}}
 @media (max-height:520px){.phone #tools{left:auto;width:min(26rem,56vw);max-height:calc(100svh - 4.4rem)!important}.phone #zone{max-width:38vw!important}}
 .phone #tools{background:color-mix(in srgb,var(--paper) 97%,transparent)}
+/* ---- phones: language first, then how to move ---- */
+@font-face{font-family:Alexandria;src:url(../fonts/alexandria-arabic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+#gate,.langs{display:none}
+.phone{--sans:Jost,Alexandria,"Century Gothic",Futura,sans-serif}.phone body{font-family:var(--sans)}
+.phone.gate #gate{display:block;position:fixed;inset:0;z-index:60;background:rgba(14,18,42,.86);color:#eef1f8;transition:background .7s,opacity .7s;touch-action:none}
+.phone.gate:not(.how):not(.gone){overflow:hidden}.phone.gate.how #gate{touch-action:pan-y;background:rgba(14,18,42,.74)}.phone.gone #gate{opacity:0;pointer-events:none}
+#gate>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:max(2rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));transition:opacity .45s,visibility .45s}
+#gate .how{opacity:0;visibility:hidden}.how #gate .how,.gone #gate .how{opacity:1;visibility:visible}.how #gate .pick,.gone #gate .pick{opacity:0;visibility:hidden}
+#gate .pick{direction:ltr}#gate .pick button{border:0;border-top:1px solid rgba(238,241,248,.28);background:none;color:inherit;text-align:left;font-weight:200;font-size:clamp(2.6rem,13vw,4rem);line-height:1.15;padding:1.15rem 0 1.3rem}#gate .pick button:last-child{border-bottom:1px solid rgba(238,241,248,.28);text-align:right;padding:1rem 0 1.5rem}#gate .pick button:active{color:#8fabff}
+#gate .how{align-items:flex-start}#gate .how h2{font-weight:300;font-size:clamp(2rem,9vw,3rem);line-height:1.1;max-width:14ch}#gate .how p{margin-top:1.1rem;font-size:1.14rem;line-height:1.45;max-width:26em;color:#c9d1ea}
+#gate .how button{border:0;background:var(--level);color:#fff;font-weight:500;font-size:1.1rem;min-height:3.2rem;padding:.7rem 1.8rem}
+#gate .cue{position:relative;flex:0 1 11rem;width:2px;margin:1.8rem .6rem;background:rgba(238,241,248,.3)}#gate .cue i{position:absolute;left:50%;top:0;margin-left:-.6rem;border:.6rem solid transparent;border-top:.85rem solid #8fabff;border-bottom:0;animation:cue 2.4s cubic-bezier(.45,.05,.4,1) infinite}@keyframes cue{0%{top:0;opacity:0}14%{opacity:1}82%{opacity:1}100%{top:calc(100% - .85rem);opacity:0}}
+@media (prefers-reduced-motion:reduce){#gate .cue i{animation:none;top:calc(100% - .85rem)}}
+@media (max-height:520px){#gate .pick{flex-direction:row!important;align-items:center;gap:2rem}#gate .pick button{border:0!important;font-size:2.6rem;padding:1rem!important}#gate .how h2{max-width:26ch;font-size:1.9rem}#gate .how p{max-width:36em;font-size:1rem}#gate .cue{flex-basis:4.5rem;margin-block:1rem}}
+.phone.wait .hero p,.phone.wait .dock,.phone.wait .bar{visibility:hidden}
+.phone .langs{display:flex;gap:.5rem;margin-top:1.4rem}.phone .langs button{border:1px solid currentColor;background:none;color:inherit;min-height:2.75rem;padding:.3rem 1rem}.phone .langs [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+/* right to left */
+[dir=rtl] *{letter-spacing:0!important}[dir=rtl] h2{line-height:1.32;font-weight:300}[dir=rtl] .chapter h2{line-height:1.25;font-size:clamp(2.2rem,10vw,5rem)}[dir=rtl] h3,[dir=rtl] .note h3{line-height:1.4}[dir=rtl] p,[dir=rtl] dd,[dir=rtl] .lead{line-height:1.75}[dir=rtl] .hero .open{line-height:1.7}
+[dir=rtl] .dwg,[dir=rtl] th,[dir=rtl] td,[dir=rtl] .levels button,[dir=rtl] #liftMenu button,[dir=rtl] #reticle button{text-align:right}[dir=rtl] th,[dir=rtl] td{padding:.65rem 0 .65rem .8rem}[dir=rtl] #tools output{text-align:left}
+[dir=rtl] #labels,[dir=rtl] #sketch,[dir=rtl] .hero h1{direction:ltr}[dir=rtl] .hero h1{text-align:left}[dir=rtl] #gate .how h2{line-height:1.35;max-width:none}
+.phone .hero h1,.phone .hero p,.phone .dock,.phone .bar{transition:opacity .6s}.phone.gate:not(.gone) .hero h1,.phone.gate:not(.gone) .hero p,.phone.gate:not(.gone) .dock,.phone.gate:not(.gone) .bar{opacity:0}
+.phone .bar button{white-space:nowrap}[dir=rtl] .bar button{padding-inline:.8rem}[dir=rtl] .index .t,[dir=rtl] #menu a{line-height:1.5}[dir=rtl] .index a span{line-height:1.55}[dir=rtl] #menu a{font-size:clamp(1.35rem,min(4.6vw,5.4vh),2.6rem)}[dir=rtl] .contact h2{line-height:1.3}[dir=rtl] .hero .role{line-height:1.4}[dir=rtl] #zone span{line-height:1.6}
