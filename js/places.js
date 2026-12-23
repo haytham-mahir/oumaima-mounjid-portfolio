@@ -1,0 +1,100 @@
+// Ouidah master plan, Palais Jamai roof trees, material board, and photographs you can lean into.
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js';
+import { sector } from './cotonou.js';
+
+export async function buildOuidah() {
+  reseed(9); const plan = await fetch(new URL('./ouidah-plan.json', import.meta.url)).then((r) => r.json());
+  const s = .34, O = (x, y) => [(x - 1000) * s, (y - 560) * s]; const map = new THREE.TextureLoader().load('assets/ouidah-plan.webp'); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
+  const pm = (o = {}) => mat('stucco', '#ffffff', { map, nopoche: true, roughness: .95, ...o });
+  const M = { wall: mat('stucco', '#c98a5e'), grey: mat('concrete', '#8d9095'), white: mat('concrete', '#e4e1da'), sand: mat('stucco', '#d8cdb8'), ring: mat('concrete', '#d6d1c6'), arch: mat('stucco', '#c9a07a'), wood: mat('wood', '#7a5a3c') };
+  const k = new Kit(M), root = new THREE.Group(), base = new THREE.Mesh(new THREE.PlaneGeometry(2000 * s, 1121 * s), pm()); base.rotation.x = -Math.PI / 2; base.position.set(0, 0, (560.5 - 560) * s); base.receiveShadow = true; root.add(base);
+  // every roof on the plan rises in place, carrying its own piece of the drawing
+  const roofs = []; const lift = (pts, h, key) => { const p = pts.map((q) => O(q[0], q[1])); k.prism(key, p, 0, h); const g = new THREE.ShapeGeometry(new THREE.Shape(p.map((q) => new THREE.Vector2(q[0], -q[1])))); g.rotateX(-Math.PI / 2); g.translate(0, h + .03, 0); const a = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < a.count; i++) uv.setXY(i, a.getX(i) / s / 2000 + .5, 1 - (a.getZ(i) / s + 560) / 1121); const m = new THREE.Mesh(g, pm()); m.receiveShadow = true; roofs.push(m); root.add(m); };
+  plan.roofs.forEach((r) => lift(r, r.length > 14 ? 4.6 : 3.6, 'wall')); plan.hotel.forEach((r) => lift(r, 5.5, 'grey'));
+  for (const h of [[[346, 428], [374, 418], [464, 508], [440, 560]], [[545, 402], [566, 416], [490, 505], [460, 506]], [[440, 520], [462, 503], [488, 504], [527, 630], [470, 652], [441, 575]]]) lift(h, 9, 'grey'); lift([[296, 440], [345, 424], [470, 385], [655, 345], [676, 384], [470, 452], [392, 478], [316, 505]], 5, 'grey');
+  const bung = [[269, 672], [289, 701], [315, 727], [331, 755], [360, 780], [374, 808], [399, 828], [427, 808], [451, 790], [477, 775], [498, 752], [572, 692], [595, 674], [621, 659], [640, 635], [666, 615], [693, 594], [720, 577], [750, 555], [375, 688], [425, 692], [472, 718], [374, 734], [424, 752]]; bung.forEach(([x, y], i) => { const c = O(x, y), w = i > 18 ? 4.6 : 3.4; k.box('white', c[0] - w, c[0] + w, 0, 2.8, c[1] - w, c[1] + w); k.hexa('wall', [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [c[0] + a * w * 1.15, 2.8, c[1] + b * w * 1.15]), [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [c[0] + a * .4, 5.4, c[1] + b * .4])); });
+  // arena
+  const ac = O(1780, 502), P = (t, r) => [ac[0] + Math.sin(t) * r, ac[1] - Math.cos(t) * r]; for (const [a, b] of [[-2.2, -1.2], [-1.15, -.36], [-.3, .3], [.36, 1.15], [1.2, 2.2]]) for (let i = 0; i < 9; i++) sector(k, P, 'ring', 23 + i * 1.75, 24.75 + i * 1.75, a, b, [0, .7 + i * .62], [0, .7 + i * .62], 14, i % 3 === 0);
+  // the Door: an abstract frame on the white court, opening to the ocean
+  const d = O(1436, 684), ang = .255, R = (u, v) => [d[0] + Math.cos(ang) * u - Math.sin(ang) * v * -1, d[1] - Math.sin(ang) * u + Math.cos(ang) * v]; const bx = (u0, u1, y0, y1, v0, v1) => { const c = [R(u0, v0), R(u1, v0), R(u1, v1), R(u0, v1)]; k.hexa('arch', c.map((p) => [p[0], y0, p[1]]), c.map((p) => [p[0], y1, p[1]])); }; bx(-8.4, -4.6, 0, 11, -1.4, 1.4); bx(4.6, 8.4, 0, 11, -1.4, 1.4); bx(-9.2, 9.2, 11, 13.6, -1.7, 1.7); bx(-9.8, 9.8, 0, .4, -3, 3);
+  root.add(k.finish()); root.add(trees(plan.trees.map(([x, y]) => { const p = O(x, y); return [p[0], p[1], 6.6 + rnd() * 1.4, 2.5]; }), '#7f8a76', .5));
+  const veg = plan.veg.map(([x, y]) => { const p = O(x, y); return [p[0], p[1], 6 + rnd() * 4]; }); for (let i = 0; i < 150; i++) { const x = rnd() * 420, y = 560 + rnd() * 340; if (y < 560 + x * .75 + 20 && x > 210) continue; const p = O(x, y); veg.push([p[0], p[1], 6 + rnd() * 5]); } for (let i = 0; i < 90; i++) { const p = O(1090 + rnd() * 130, 380 + rnd() * 170); veg.push([p[0], p[1], 6 + rnd() * 5]); } root.add(palms(veg, '#5b7440'));
+  // sea: from the drawn shoreline to the horizon
+  const shore = [[-2600, 1640], [0, 1112], [500, 1002], [1000, 912], [1500, 826], [2000, 712], [4600, 180]].map((q) => O(...q)); const g = new THREE.ShapeGeometry(new THREE.Shape([...shore, [2600, 3200], [-2600, 3200]].map((p) => new THREE.Vector2(p[0], -p[1])))); g.rotateX(-Math.PI / 2);
+  const sm = mat('sea', '#4f8490', { nopoche: true, roughness: .12 }), sea = new THREE.Mesh(g, sm); sea.position.y = .12; sea.receiveShadow = true; root.add(sea);
+  const foam = new THREE.Mesh(new THREE.PlaneGeometry(1500, 26, 1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: U.time, fill: U.fill }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t,fill;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){float x=u.x*260.;float a=0.;for(int i=0;i<3;i++){float k=fract(t*.06+float(i)/3.);float y=u.y+n(vec2(x*.25,float(i)*9.))*.16;float w=k*.95;a+=smoothstep(.10,.0,abs(y-w))*(.4+.6*n(vec2(x*2.,y*30.+t)))*sin(k*3.14);}gl_FragColor=vec4(vec3(1.),clamp(a,0.,1.)*.7*step(0.,fill)*smoothstep(0.,.1,u.y)*smoothstep(1.,.85,u.y));}' })); foam.rotation.set(-Math.PI / 2, 0, .21, 'YXZ'); const fc = O(1000, 925); foam.position.set(fc[0], .2, fc[1]); foam.renderOrder = 4; root.add(foam);
+  const gr = ground('stucco', '#b9b795', 2600, -.12); root.add(gr);
+  const q = (x, y, h) => { const p = O(x, y); return [p[0], h, p[1]]; };
+  return {
+    root, place: { lat: 6.32, lon: 2.09, tz: 1, name: 'Ouidah' }, day: 10, hour: 17.4, top: 16, fog: 1, nomeasure: true, levels: [], orbit: { t: q(1300, 560, 0), r: 210, az: .3, el: .5, max: 480 },
+    keys: [{ p: 0, pos: [0, 330, 4], look: [0, 0, 0], fov: 60 }, { p: .22, pos: q(700, 1300, 120), look: q(900, 560, 0), fov: 46 }, { p: .42, pos: q(1190, 260, 34), look: q(1650, 230, 4), fov: 52 }, { p: .58, pos: q(1372, 330, 12), look: q(1412, 600, 6), fov: 54 }, { p: .76, pos: q(1398, 556, 2), look: q(1436, 690, 5.6), fov: 56 }, { p: .92, pos: q(1434, 676, 1.9), look: q(1470, 900, 2.6), fov: 58 }, { p: 1, pos: q(1455, 822, 2.6), look: q(1330, 1100, 2.4), fov: 56 }],
+  };
+}
+
+export function buildTree() {
+  reseed(4); const M = { steel: mat('metal', '#7c3a2c', { roughness: .5, metalness: .35 }), rope: mat('wood', '#c7a873'), deck: mat('deck', '#8c5a3b'), edge: mat('wood', '#8a4f33'), stone: mat('pave', '#c9b48f'), planter: mat('metal', '#8fae6a'), wicker: mat('wood', '#6b4a33'), cush: mat('stucco', '#cfcabf'), zel: mat('plain', '#ffffff', { tex: texture('assets/mat-patterned.webp'), scale: .7, roughness: .3 }), bal: mat('concrete', '#d8c49c'), rail: mat('metal', '#4f8d84'), fac: mat('stucco', '#6b5b4b'), win: mat('window', '#2a241e'), led: mat('plain', '#fff', { emissive: '#ffc46b', emissiveIntensity: 0 }), halo: mat('plain', '#fff', { emissive: '#fff4e0', emissiveIntensity: 0 }) };
+  const root = new THREE.Group(), base = new Kit(M), ropes = [], halos = [], plants = [];
+  const prof = (u) => u < .42 ? .98 - .30 * Math.sin(u / .42 * 1.57) : .68 + 2.55 * Math.pow((u - .42) / .58, 1.75), H = 6.2;
+  const tree = (x, z, sc) => {
+    const st = new Kit(M), pt = (a, u, o = 0) => [x + Math.cos(a) * (prof(u) + o) * sc, .55 + u * H * sc, z + Math.sin(a) * (prof(u) + o) * sc];
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, p = []; for (let j = 0; j <= 14; j++) p.push(pt(a, j / 14, -.12)); st.tube('steel', p, .062 * sc, 30, 6); st.edge(p.slice(1).flatMap((q, j) => [...p[j], ...q])); }
+    const rings = [.06, .2, .34, .48, .62, .76, .88, .985]; for (const u of rings) { const p = []; for (let i = 0; i < 40; i++) p.push(pt(i / 40 * 6.283, u)); st.tube('steel', p, (u > .9 ? .06 : .038) * sc, 80, 6, true); st.edge(p.flatMap((q, j) => [...q, ...p[(j + 1) % 40]])); for (let i = 0; i < 12; i++) { const a = (i + (rings.indexOf(u) % 2) * .5) / 12 * 6.283, q = pt(a, u, .06); st.cyl('steel', q[0], q[2], .05, .05, q[1] - .05, q[1] + .05, 8, false); } }
+    root.add(st.finish());
+    const rp = new Kit(M); for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < 12; i++) { const a = (i + (r % 2) * .5) / 12 * 6.283, w = 6.283 / 24, um = (rings[r] + rings[r + 1]) / 2; for (const s of [-1, 1]) rp.tube('rope', [pt(a, rings[r], .05), pt(a + s * w * .5, um, -.02), pt(a + s * w, rings[r + 1], .05)], .017 * sc, 5, 5); if (r > 3) for (const s of [-1, 1]) rp.tube('rope', [pt(a, um, -.02), pt(a + s * w * .5, um, .02), pt(a + w * s, um, -.02)], .012 * sc, 4, 4); }
+    const rg = rp.finish(); rg.children.forEach((m) => { if (m.isMesh) ropes.push(m); }); root.add(rg);
+    const h = new THREE.Mesh(new THREE.TorusGeometry((prof(1) + .05) * sc, .055 * sc, 10, 120), M.halo); h.rotation.x = Math.PI / 2; h.position.set(x, .55 + H * sc * 1.005, z); root.add(h); const l = new THREE.PointLight('#ffeccc', 0, 16, 1.5); l.position.set(x, .4 + H * sc * .93, z); l.userData.i = 46 * sc; root.add(l); halos.push(l);
+    const pl = new Kit(M); pl.cyl('planter', x, z, .33 * sc, .42 * sc, .55 + H * .3 * sc, .55 + H * .42 * sc, 24); pl.cyl('planter', x, z, .5 * sc, .55 * sc, .55, .95, 24); const g = new THREE.Group(); g.add(pl.finish()); const sh = []; for (let i = 0; i < 26; i++) { const a = rnd() * 6.28; sh.push([x + Math.cos(a) * .4 * sc, z + Math.sin(a) * .4 * sc, .34, .55 + (i % 2 ? H * .42 : .35) * sc]); } g.add(shrubs(sh, '#4c7a3c', 'small')); root.add(g); plants.push(g);
+    base.cyl('deck', x, z, 1.5 * sc, 1.45 * sc, .5, .58, 36, false); base.cyl('edge', x, z, 1.5 * sc, 1.5 * sc, .1, .5, 36, false);
+  };
+  // stepped timber deck with light under every nosing
+  const rr = (x0, x1, z0, z1, r) => { const p = []; for (const [cx, cz, a0] of [[x1 - r, z1 - r, 0], [x0 + r, z1 - r, 1.571], [x0 + r, z0 + r, 3.142], [x1 - r, z0 + r, 4.712]]) for (let i = 0; i <= 8; i++) p.push([cx + Math.cos(a0 + i / 8 * 1.571) * r, cz + Math.sin(a0 + i / 8 * 1.571) * r]); return p; };
+  for (let i = 0; i < 3; i++) { const o = i * .55, y = .18 * i; base.prism('edge', rr(-5.2 - 1.1 + o, 7, -7, 5.6 + 1.1 - o, 1.6), y, y + .15); base.prism('deck', rr(-5.24 - 1.1 + o, 7.04, -7.04, 5.64 + 1.1 - o, 1.6), y + .14, y + .18, false); base.prism('led', rr(-5.22 - 1.1 + o, 7.02, -7.02, 5.62 + 1.1 - o, 1.6), y + .005, y + .03, false); }
+  tree(0, 0, 1); tree(3.9, -8.6, .86); tree(-1.4, -12.6, .8);
+  base.box('stone', -14, 40, -.2, 0, -40, 40, false); for (const z of [-11, -8, -5, -2, 1, 4, 7]) base.box('zel', -7.7, -6.7, 0, .006, z, z + 1.6, false);
+  for (let z = -26; z < 14; z += 2.4) { base.box('bal', -9.3, -8.8, 0, 1.25, z, z + .4); base.box('bal', -9.25, -8.85, 0, .35, z + .4, z + 2.4, false); base.box('bal', -9.3, -8.8, 1.15, 1.27, z + .4, z + 2.4); for (let i = 0; i < 9; i++) base.box('rail', -9.08, -9.04, .35, 1.15, z + .5 + i * .21, z + .53 + i * .21, false); base.box('led', -8.82, -8.79, .3, .33, z + .4, z + 2.4, false); }
+  const chair = (x, z, a, w = 1) => { const n = 26; for (let j = 0; j < 7; j++) { const p = []; for (let i = 0; i <= n; i++) { const t = a - 2.1 + 4.2 * i / n, h = .55 + .16 * j * (1 - .45 * Math.pow(Math.abs(i / n * 2 - 1), 2)); p.push([x + Math.cos(t) * (.52 + j * .012) * w, h, z + Math.sin(t) * .52]); } base.tube('wicker', p, .022, 26, 4); } for (let i = 0; i <= 22; i++) { const t = a - 2.1 + 4.2 * i / 22; base.beam('wicker', [x + Math.cos(t) * .5 * w, .54, z + Math.sin(t) * .5], [x + Math.cos(t) * .58 * w, .54 + .95 * (1 - .45 * Math.pow(Math.abs(i / 22 * 2 - 1), 2)), z + Math.sin(t) * .58], .018, .018, false); } base.cyl('cush', x, z, .46 * w, .46, .8, .95, 24, false); base.cyl('wicker', x, z, .5 * w, .48, .54, .8, 24, false); };
+  chair(-2.7, 3, 2.4); chair(-1, 3.9, 1.5); chair(-3.3, 1.2, 3.1); chair(2.9, 2.6, .6); chair(3.6, .8, 0); base.cyl('wicker', -1.7, 2.3, .4, .42, .54, .95, 24, false); base.cyl('cush', -1.7, 2.3, .44, .44, .95, .98, 24, false); base.cyl('wicker', 2.3, 1.5, .36, .38, .54, .95, 24, false);
+  // hotel wing beyond
+  for (let f = 0; f < 6; f++) { const y = f * 3.2 - 7; base.box('fac', -46, 2, y + 2.7, y + 3.2, -52, -46, f % 2 === 0); for (let i = 0; i < 12; i++) { base.box('fac', -46 + i * 4, -45.2 + i * 4, y, y + 2.7, -52, -46.4, false); base.box('win', -45.2 + i * 4, -42 + i * 4, y, y + 2.7, -51, -50.9, false); base.box('rail', -45.2 + i * 4, -42 + i * 4, y + .9, y + .96, -46.2, -46.1, false); } } base.box('fac', -47, 3, 12.1, 13, -53, -45);
+  root.add(base.finish(), ground('stucco', '#5b5346', 160, -9)); const L = M;
+  return { root, stage: { ropes, halos, plants, led: L.led, halo: L.halo }, place: { lat: 34.065, lon: -4.975, tz: 1, name: 'Fez' }, day: 170, hour: 17, top: 9, nomeasure: true, levels: [], orbit: { t: [0, 3, 0], r: 15, az: .5, el: .12 }, walk: { p: [-3, 9], yaw: Math.PI, floor: (x, z) => x > -5.2 && x < 7 && z < 5.6 && z > -7 ? .54 : 0 },
+    keys: [{ p: 0, pos: [-7.8, 1.6, 9.6], look: [0, 3.4, 0], fov: 50 }, { p: .3, pos: [-4.6, 1.2, 5.6], look: [0, 4.4, 0], fov: 58 }, { p: .5, pos: [1.6, 1.5, 3.3], look: [-.1, 5.8, 0], fov: 74 }, { p: .7, pos: [5.4, 2.1, 6.4], look: [0, 3.9, 0], fov: 56 }, { p: 1, pos: [-6.6, 2.1, 10.8], look: [.6, 3.3, -3], fov: 52 }] };
+}
+
+// ---- the material board: twelve samples from the specification book, lit by a lamp the visitor holds
+export const MATERIALS = [['Carved plaster', 'plaster'], ['Diamond zellige', 'diamond'], ['Triangle zellige', 'triangle'], ['Carved cedar', 'cedar'], ['Cedar door', 'door'], ['Green zellige', 'green'], ['Pierced screen', 'screen'], ['Marble, zellige border', 'marble'], ['Patterned zellige', 'patterned'], ['Glass mosaic', 'mosaic'], ['Brass hardware', 'brass'], ['Fez ceramic', 'ceramic']];
+export function buildBoard() {
+  const root = new THREE.Group(), tiles = []; const L = new THREE.TextureLoader();
+  MATERIALS.forEach(([n, f], i) => { const t = L.load(`assets/mat-${f}.webp`, (x) => { const a = x.image.width / x.image.height; if (a > 1) { x.repeat.set(1 / a, 1); x.offset.set((1 - 1 / a) / 2, 0); } else { x.repeat.set(1, a); x.offset.set(0, (1 - a) / 2); } }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .06), new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 3.2, roughness: [.8, .22, .22, .6, .4, .2, .5, .3, .22, .15, .35, .2][i], metalness: i === 10 ? .4 : 0 })); m.userData = { name: n, i }; tiles.push(m); root.add(m); });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), mat('stucco', '#3a2a20')); wall.position.z = -.05; root.add(wall);
+  root.add(new THREE.HemisphereLight('#ffd9b0', '#6a4a34', .55)); const lamp = new THREE.PointLight('#ffc890', 5, 7, 1.5); lamp.position.set(0, 0, .8); root.add(lamp); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.6, 1.4) })); lamp.add(bulb);
+  const layout = (asp) => { const c = asp < .8 ? 3 : asp < 1.2 ? 4 : 6, r = 12 / c; tiles.forEach((t, i) => t.position.set((i % c - (c - 1) / 2) * 1.09, ((r - 1) / 2 - Math.floor(i / c)) * 1.09, 0)); return { w: c * 1.09, h: r * 1.09 }; };
+  return { root, tiles, lamp, layout, place: { lat: 33.9, lon: -5.56, tz: 1, name: 'Meknes' }, day: 130, hour: 23, flat: true, keys: [{ p: 0, pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, { p: 1, pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }] };
+}
+
+// ---- pictures with depth: a photograph projected onto the box of its own perspective
+// v: vanishing point, b: back wall [left, top, right, bottom], all 0..1 from top-left; d: how far you may walk in
+export const ROOM = {
+  'riad-restaurant': { v: [.40, .56], b: [.20, .22, .72, .72], d: .30 }, 'riad-hammam': { v: [.46, .5], b: [.24, .12, .78, .66], d: .30 }, 'riad-deluxe': { v: [.52, .55], b: [.16, .06, .80, .66], d: .28 }, 'riad-junior': { v: [.55, .5], b: [.12, .06, .9, .62], d: .28 }, 'riad-rooftop': { v: [.42, .46], b: [.0, .05, .86, .52], d: .26 }, 'riad-patio': { v: [.53, .56], b: [.33, .1, .73, .80], d: .42 },
+  'academy-aerial': { v: [.5, .06], b: [.0, .0, 1, .17], d: .2 }, 'academy-housing-1': { v: [.70, .70], b: [.30, .1, .98, .73], d: .32 }, 'academy-housing-2': { v: [.62, .68], b: [.2, .1, .96, .73], d: .32 }, 'academy-staff': { v: [.42, .72], b: [.12, .05, .98, .78], d: .3 }, 'academy-command': { v: [.5, .62], b: [.04, .1, .97, .66], d: .4 },
+  'spa-1': { v: [.5, .5], b: [.03, .10, .97, .70], d: .36 }, 'spa-2': { v: [.34, .52], b: [.18, .08, .72, .64], d: .32 },
+  'craft-stair': { v: [.49, .42], b: [.34, .24, .66, .46], d: .5 }, 'craft-pool': { v: [.52, .46], b: [.29, .36, .73, .5], d: .55 }, 'jamai-lounge': { v: [.42, .47], b: [.2, .3, .74, .58], d: .4 }, 'craft-restaurant': { v: [.52, .62], b: [.22, .3, .82, .78], d: .42 },
+};
+export function buildRooms(names) {
+  const root = new THREE.Group(), L = new THREE.TextureLoader(), rooms = names.map((n) => {
+    const r = ROOM[n], F = 1.25, vx = r.v[0], vy = r.v[1]; const g = new THREE.Group(), m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { t: { value: null }, a: { value: 1.4 }, op: { value: 0 }, v: { value: new THREE.Vector2(vx, vy) }, uTime: U.time },
+      vertexShader: 'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 w;uniform sampler2D t;uniform float a,op,uTime;uniform vec2 v;void main(){float z=max(-w.z,.02);vec2 q=vec2(v.x+w.x*${F.toFixed(2)}/z/a,1.-v.y+w.y*${F.toFixed(2)}/z);vec3 c=texture2D(t,clamp(q,.002,.998)).rgb;c+=(fract(sin(dot(gl_FragCoord.xy+fract(uTime)*9.,vec2(12.98,78.23)))*43758.5)-.5)*.014;gl_FragColor=vec4(c,op);
+        #include <colorspace_fragment>
+      }` });
+    const o = { g, m, r, asp: 1.4, name: n, ready: false }; const make = () => { const D = 4, a = o.asp, xl = (r.b[0] - vx) * a * D / F, xr = (r.b[2] - vx) * a * D / F, yt = (vy - r.b[1]) * D / F, yb = (vy - r.b[3]) * D / F, N = .02, q = []; const f = (A, B, C, E) => q.push(...A, ...B, ...C, ...A, ...C, ...E);
+      f([xl, yb, -D], [xr, yb, -D], [xr, yt, -D], [xl, yt, -D]); f([xl, yb, -N], [xr, yb, -N], [xr, yb, -D], [xl, yb, -D]); f([xl, yt, -D], [xr, yt, -D], [xr, yt, -N], [xl, yt, -N]); f([xl, yb, -N], [xl, yb, -D], [xl, yt, -D], [xl, yt, -N]); f([xr, yb, -D], [xr, yb, -N], [xr, yt, -N], [xr, yt, -D]);
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(q, 3)); const me = new THREE.Mesh(bg, m); me.frustumCulled = false; g.add(me); o.ready = true; };
+    L.load(`assets/${n}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.uniforms.t.value = t; o.asp = t.image.width / t.image.height; m.uniforms.a.value = o.asp; make(); }); g.visible = false; root.add(g); return o;
+  });
+  // place camera so that the picture covers the view; t: 0..1 walk, (mx,my): lean -1..1
+  const frame = (cam, o, asp, t, mx, my) => { const F = 1.25, [vx, vy] = o.r.v; const half = Math.min(.5, .5 * o.asp / asp); const k = .94 - .04 * Math.abs(mx); const h = half * k, w = h * asp; const lim = (c, e, full) => Math.max(e, Math.min(full - e, c)); const cx = lim(vx * o.asp, w, o.asp) - vx * o.asp, cy = vy - lim(vy, h, 1);
+    const n = .1 / F; const s = (e) => e * n; cam.projectionMatrix.makePerspective(s(cx - w), s(cx + w), s(cy + h), s(cy - h), .1 / 1, 50); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.position.set(mx * .13 * (.3 + t), -my * .08 * (.3 + t), -.02 - t * o.r.d * 1.7); cam.rotation.set(-my * .012, -mx * .02, 0); };
+  return { root, rooms, frame, photo: true, flat: true };
+}
