@@ -1,7 +1,7 @@
 // Faculty of Science & Technology. Local axes follow the ground-floor plan: +x plan right (west), +z plan down (north).
 // Grid lines, levels and room positions are read from the 1:200 plan and 1:150 section.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=7';
-import { Fx } from './props.js?v=7';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed } from './kit.js?v=8';
+import { Fx } from './props.js?v=8';
 export const LEVELS = [['Ground', 0], ['Mezzanine', 3], ['Level 1', 6], ['Level 2', 9.4], ['Level 3', 12.8], ['Level 4', 16.2], ['Terrace', 19.6]];
 const G = { 1: -16.93, 2: -13.45, 3: -10.13, 4: -5.96, 5: -.37, 6: 4.5, 7: 9.4, 8: 11.15, 9: 16.93, A: -22.49, C: -16.42, D: -10.27, E: -4.42, F: -1.13, G: .69, H: 9.76, I: 12.8, J: 14.99, K: 18.46, L: 22.49 };
 const S = THREE.Shape, v2 = (x, y) => new THREE.Vector2(x, y);

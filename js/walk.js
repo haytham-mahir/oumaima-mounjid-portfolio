@@ -1,7 +1,7 @@
 // First-person body: gravity, solid walls and stairs, doors, seats, things to carry, a working lift.
-import { THREE, U } from './kit.js?v=7';
+import { THREE, U } from './kit.js?v=8';
 import { MeshBVH } from '../vendor/three-mesh-bvh.js';
-import { place, swing } from './props.js?v=7';
+import { place, swing } from './props.js?v=8';
 const R = .25, TALL = 1.74, EYE = 1.62, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export function collider(fx) { let n = 0; for (const a of fx.solids) n += a.length; const p = new Float32Array(n); let o = 0; for (const a of fx.solids) { p.set(a, o); o += a.length; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return new MeshBVH(g); }
 export class Walker {
