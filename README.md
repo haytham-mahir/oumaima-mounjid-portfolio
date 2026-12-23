@@ -12,6 +12,7 @@ An interactive portfolio of seven projects, 2023 to 2026. The drawings are the s
 - **Use things.** Open doors, sit on chairs, move them, pick up books, bags and lanterns, play the giant chess set, switch the lights off.
 - **Visit her exhibition.** The galleries in Cotonou show Oumaima Mounjid's own drawings and renders. Step up to any of them to open the original.
 - **Switch between day and night**, or set the month and hour. The sun is calculated for each city.
+- **See each building come apart** as you scroll: floors lift, a section cuts through, and streaks show how air is meant to move.
 - **Cut** any building with a moving section plane, and **measure** with a tape that reads true metres.
 - **Hold a lamp** to twelve materials from the riad's specification book, and open every original drawing.
 
@@ -30,6 +31,8 @@ On a phone: drag to look, use the stick to walk, tap the label to act.
 
 The faculty, galleries, boutiques and riad are modelled at 1 unit = 1 metre from the grid lines, levels and dimensions on the drawings. What the drawings do not show is interpreted so that it can be walked: furniture and fittings, door types, lighting, upper-floor room layouts, stair detailing, planting, the riad's neighbours, and the first-floor units of the boutiques. The Ouidah master plan and the Palais Jamaï roof trees carry no scale, so heights there are indicative and the tape is switched off. The original drawings remain the reference.
 
+IFRI, the computer science institute, follows its plan and section; its upper floors repeat the one plan shown. The Royal Military Academy is built from the renders alone, so its sizes and interiors are an interpretation. The streaks of air illustrate the ventilation idea of each design; they are not a simulation.
+
 ## Run it locally
 
 No build step. From this folder:
@@ -45,7 +48,7 @@ Then open http://localhost:8000. Without WebGL the page falls back to images and
 | `js/kit.js` | Materials, ink-to-building shader, bounced light, sun and sky, planting |
 | `js/props.js` | Furniture, doors, lamps, small objects |
 | `js/walk.js` | First-person body, collisions, interactions, lift |
-| `js/fast.js`, `cotonou.js`, `riad.js`, `places.js` | The buildings |
+| `js/fast.js`, `ifri.js`, `cotonou.js`, `riad.js`, `academy.js`, `places.js` | The buildings |
 | `js/main.js` | Scroll, camera, explore mode |
 | `gi/` | Pre-calculated light volumes |
 | `tex/` | Original surface textures |
