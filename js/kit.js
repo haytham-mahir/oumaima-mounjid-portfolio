@@ -69,10 +69,10 @@ export function mat(kind, color, o = {}) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=em_;`)
       .replace('#include <tonemapping_fragment>', `
         ${nopoche ? '' : 'if(!gl_FrontFacing&&uCut>.5)gl_FragColor=vec4(uPoche,1.);'}
-        float ff=smoothstep(-.35,.35,uFill-vW.y+(vn(vW*1.1)-.5)*1.2);
+        float ff=uFill-vW.y>1.?1.:smoothstep(-.35,.35,uFill-vW.y+(vn(vW*1.1)-.5)*1.2);if(ff<1.){
         vec3 pn=normalize(vNW)*(gl_FrontFacing?1.:-1.);
         vec3 pap=uPaper*(.90+.10*dot(pn,normalize(vec3(.35,.8,.45))));
-        gl_FragColor.rgb=mix(pap,gl_FragColor.rgb,ff);${rest.transparent ? 'gl_FragColor.a*=mix(.35,1.,ff);' : ''}
+        gl_FragColor.rgb=mix(pap,gl_FragColor.rgb,ff);${rest.transparent ? 'gl_FragColor.a*=mix(.35,1.,ff);' : ''}}
         #include <tonemapping_fragment>`);
   };
   m.customProgramCacheKey = () => [kind, !!tex, scale, bumpTex, !!nopoche, !!rest.transparent].join('|');
