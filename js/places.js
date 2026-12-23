@@ -1,11 +1,12 @@
 // Ouidah master plan, Palais Jamai roof trees, material board, and photographs you can lean into.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js';
-import { sector } from './cotonou.js';
+import { THREE, V, Kit, mat, U, palms, trees, shrubs, ground, rnd, reseed, texture } from './kit.js?v=3';
+import { sector } from './cotonou.js?v=3';
+import { Fx } from './props.js?v=3';
 
 export async function buildOuidah() {
   reseed(9); const plan = await fetch(new URL('./ouidah-plan.json', import.meta.url)).then((r) => r.json());
   const s = .34, O = (x, y) => [(x - 1000) * s, (y - 560) * s]; const map = new THREE.TextureLoader().load('assets/ouidah-plan.webp'); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16;
-  const pm = (o = {}) => mat('stucco', '#ffffff', { map, nopoche: true, roughness: .95, ...o });
+  const pm = (o = {}) => mat('plain', '#ffffff', { map, nopoche: true, roughness: .95, ...o });
   const M = { wall: mat('stucco', '#c98a5e'), grey: mat('concrete', '#8d9095'), white: mat('concrete', '#e4e1da'), sand: mat('stucco', '#d8cdb8'), ring: mat('concrete', '#d6d1c6'), arch: mat('stucco', '#c9a07a'), wood: mat('wood', '#7a5a3c') };
   const k = new Kit(M), root = new THREE.Group(), base = new THREE.Mesh(new THREE.PlaneGeometry(2000 * s, 1121 * s), pm()); base.rotation.x = -Math.PI / 2; base.position.set(0, 0, (560.5 - 560) * s); base.receiveShadow = true; root.add(base);
   // every roof on the plan rises in place, carrying its own piece of the drawing
@@ -33,7 +34,7 @@ export async function buildOuidah() {
 
 export function buildTree() {
   reseed(4); const M = { steel: mat('metal', '#7c3a2c', { roughness: .5, metalness: .35 }), rope: mat('wood', '#c7a873'), deck: mat('deck', '#8c5a3b'), edge: mat('wood', '#8a4f33'), stone: mat('pave', '#c9b48f'), planter: mat('metal', '#8fae6a'), wicker: mat('wood', '#6b4a33'), cush: mat('stucco', '#cfcabf'), zel: mat('plain', '#ffffff', { tex: texture('assets/mat-patterned.webp'), scale: .7, roughness: .3 }), bal: mat('concrete', '#d8c49c'), rail: mat('metal', '#4f8d84'), fac: mat('stucco', '#6b5b4b'), win: mat('window', '#2a241e'), led: mat('plain', '#fff', { emissive: '#ffc46b', emissiveIntensity: 0 }), halo: mat('plain', '#fff', { emissive: '#fff4e0', emissiveIntensity: 0 }) };
-  const root = new THREE.Group(), base = new Kit(M), ropes = [], halos = [], plants = [];
+  const fx = new Fx(), root = new THREE.Group(), base = new Kit(M, fx), ropes = [], halos = [], plants = [];
   const prof = (u) => u < .42 ? .98 - .30 * Math.sin(u / .42 * 1.57) : .68 + 2.55 * Math.pow((u - .42) / .58, 1.75), H = 6.2;
   const tree = (x, z, sc) => {
     const st = new Kit(M), pt = (a, u, o = 0) => [x + Math.cos(a) * (prof(u) + o) * sc, .55 + u * H * sc, z + Math.sin(a) * (prof(u) + o) * sc];
@@ -52,12 +53,13 @@ export function buildTree() {
   tree(0, 0, 1); tree(3.9, -8.6, .86); tree(-1.4, -12.6, .8);
   base.box('stone', -14, 40, -.2, 0, -40, 40, false); for (const z of [-11, -8, -5, -2, 1, 4, 7]) base.box('zel', -7.7, -6.7, 0, .006, z, z + 1.6, false);
   for (let z = -26; z < 14; z += 2.4) { base.box('bal', -9.3, -8.8, 0, 1.25, z, z + .4); base.box('bal', -9.25, -8.85, 0, .35, z + .4, z + 2.4, false); base.box('bal', -9.3, -8.8, 1.15, 1.27, z + .4, z + 2.4); for (let i = 0; i < 9; i++) base.box('rail', -9.08, -9.04, .35, 1.15, z + .5 + i * .21, z + .53 + i * .21, false); base.box('led', -8.82, -8.79, .3, .33, z + .4, z + 2.4, false); }
-  const chair = (x, z, a, w = 1) => { const n = 26; for (let j = 0; j < 7; j++) { const p = []; for (let i = 0; i <= n; i++) { const t = a - 2.1 + 4.2 * i / n, h = .55 + .16 * j * (1 - .45 * Math.pow(Math.abs(i / n * 2 - 1), 2)); p.push([x + Math.cos(t) * (.52 + j * .012) * w, h, z + Math.sin(t) * .52]); } base.tube('wicker', p, .022, 26, 4); } for (let i = 0; i <= 22; i++) { const t = a - 2.1 + 4.2 * i / 22; base.beam('wicker', [x + Math.cos(t) * .5 * w, .54, z + Math.sin(t) * .5], [x + Math.cos(t) * .58 * w, .54 + .95 * (1 - .45 * Math.pow(Math.abs(i / 22 * 2 - 1), 2)), z + Math.sin(t) * .58], .018, .018, false); } base.cyl('cush', x, z, .46 * w, .46, .8, .95, 24, false); base.cyl('wicker', x, z, .5 * w, .48, .54, .8, 24, false); };
-  chair(-2.7, 3, 2.4); chair(-1, 3.9, 1.5); chair(-3.3, 1.2, 3.1); chair(2.9, 2.6, .6); chair(3.6, .8, 0); base.cyl('wicker', -1.7, 2.3, .4, .42, .54, .95, 24, false); base.cyl('cush', -1.7, 2.3, .44, .44, .95, .98, 24, false); base.cyl('wicker', 2.3, 1.5, .36, .38, .54, .95, 24, false);
+  for (const [x, z, a] of [[-2.7, 3, 2.2], [-1, 4.3, 3.1], [-3.4, 1.2, 1.3], [2.9, 2.9, -2.6], [4.4, 1.2, -1.5], [2.4, -4.6, .4], [4.6, -4.4, -.5]]) fx.p('rattan', x, .54, z, a, { s: 1.08 }); for (const [x, z] of [[-1.8, 2.3], [3.1, 1.3], [3.5, -3.4]]) { fx.p('coffee', x, .54, z); fx.p(x < 0 ? 'tea' : 'mug', x + .1, .945, z, 1, { tint: '#b9632f' }); fx.lamp('lantern', x - .12, .945, z + .1, .6, 4, 0, .25); } fx.p('lantern', -5, .54, 4.6); fx.p('lantern', 5.8, .54, 4.8); fx.p('cushion', -3.0, 1.03, 3.05, .3, { tint: '#b9632f' });
+  base.box('edge', 8.2, 9, 0, 1.1, -6, 2); base.box('stone', 8.05, 9.15, 1.1, 1.16, -6.1, 2.1); for (let i = 0; i < 7; i++) { fx.p('stool', 7.6, 0, -5.4 + i * 1.1, 0); fx.p('bottle', 8.75, 1.16, -5.5 + i * .3, 0, { tint: ['#2f5a3a', '#7a2f22', '#c9a13b', '#26415f', '#e6dfd0', '#5b3f66', '#2f5442'][i] }); } for (const z of [-6, 2]) for (const x of [8, 10.4]) base.box('steel', x, x + .12, 0, 3.3, z, z + .12); base.box('deck', 7.4, 11, 3.3, 3.4, -6.6, 2.7); base.box('edge', 10.3, 10.6, 0, 2.6, -6, 2); base.ramp([[-60, -1, -60], [60, -1, -60], [60, -1, 60], [-60, -1, 60]], [[-60, -.02, -60], [60, -.02, -60], [60, -.02, 60], [-60, -.02, 60]]); for (const [x, z, q] of [[0, 0, 1], [3.9, -8.6, .86], [-1.4, -12.6, .8]]) base.ramp([[-.75, -.75], [.75, -.75], [.75, .75], [-.75, .75]].map(([a, b]) => [x + a * q, 0, z + b * q]), [[-.75, -.75], [.75, -.75], [.75, .75], [-.75, .75]].map(([a, b]) => [x + a * q, 3, z + b * q]));
+  fx.zone('Sky bar', 'Steel trees, rope nets and halo lights over a timber deck.', -9, 12, -14, 14); fx.spot('Deck', 1.4, .54, 4.6, 3.4); fx.spot('Under the tree', -1.6, .54, 1.2, 2.2); fx.spot('Bar', 6.8, 0, -1, 1.6);
   // hotel wing beyond
   for (let f = 0; f < 6; f++) { const y = f * 3.2 - 7; base.box('fac', -46, 2, y + 2.7, y + 3.2, -52, -46, f % 2 === 0); for (let i = 0; i < 12; i++) { base.box('fac', -46 + i * 4, -45.2 + i * 4, y, y + 2.7, -52, -46.4, false); base.box('win', -45.2 + i * 4, -42 + i * 4, y, y + 2.7, -51, -50.9, false); base.box('rail', -45.2 + i * 4, -42 + i * 4, y + .9, y + .96, -46.2, -46.1, false); } } base.box('fac', -47, 3, 12.1, 13, -53, -45);
   root.add(base.finish(), ground('stucco', '#5b5346', 160, -9)); const L = M;
-  return { root, stage: { ropes, halos, plants, led: L.led, halo: L.halo }, place: { lat: 34.065, lon: -4.975, tz: 1, name: 'Fez' }, day: 170, hour: 17, top: 9, nomeasure: true, levels: [], orbit: { t: [0, 3, 0], r: 15, az: .5, el: .12 }, walk: { p: [-3, 9], yaw: Math.PI, floor: (x, z) => x > -5.2 && x < 7 && z < 5.6 && z > -7 ? .54 : 0 },
+  return { root, fx, stage: { ropes, halos, plants, led: L.led, halo: L.halo }, place: { lat: 34.065, lon: -4.975, tz: 1, name: 'Fez' }, day: 170, hour: 17, top: 9, nomeasure: true, levels: [], orbit: { t: [0, 3, 0], r: 15, az: .5, el: .12 }, walk: { p: [-3, 9], y: 0, yaw: Math.PI },
     keys: [{ p: 0, pos: [-7.8, 1.6, 9.6], look: [0, 3.4, 0], fov: 50 }, { p: .3, pos: [-4.6, 1.2, 5.6], look: [0, 4.4, 0], fov: 58 }, { p: .5, pos: [1.6, 1.5, 3.3], look: [-.1, 5.8, 0], fov: 74 }, { p: .7, pos: [5.4, 2.1, 6.4], look: [0, 3.9, 0], fov: 56 }, { p: 1, pos: [-6.6, 2.1, 10.8], look: [.6, 3.3, -3], fov: 52 }] };
 }
 
