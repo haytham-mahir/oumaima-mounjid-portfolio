@@ -33,9 +33,13 @@ The faculty, galleries, boutiques and riad are modelled at 1 unit = 1 metre from
 
 IFRI, the computer science institute, follows its plan and section; its upper floors repeat the one plan shown. The Royal Military Academy is built from the renders alone, so its sizes and interiors are an interpretation. The streaks of air illustrate the ventilation idea of each design; they are not a simulation.
 
+## Build
+
+`npm i && node build.mjs` bundles `js/` and `css/` into `dist/` and writes `index.html` from `src/index.html`. Edit the sources, not the output.
+
 ## Run it locally
 
-No build step. From this folder:
+From this folder:
 
 ```
 python3 -m http.server
@@ -45,6 +49,7 @@ Then open http://localhost:8000. Without WebGL the page falls back to images and
 
 | Path | Contents |
 | --- | --- |
+| `dist/` | What the page loads (built) |
 | `js/kit.js` | Materials, ink-to-building shader, bounced light, sun and sky, planting |
 | `js/props.js` | Furniture, doors, lamps, small objects |
 | `js/walk.js` | First-person body, collisions, interactions, lift |
