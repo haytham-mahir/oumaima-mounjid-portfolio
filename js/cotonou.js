@@ -1,5 +1,6 @@
 // Art Gallery District and Boutiques building. Both follow circular grids; radii and bay angles come from the plans.
-import { THREE, V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed, airflow, treeline } from './kit.js?v=12';
+import * as THREE from 'three';
+import { V, Kit, mat, U, palms, trees, shrubs, sheet, ground, rnd, reseed, airflow, treeline } from './kit.js?v=12';
 import { Fx } from './props.js?v=12';
 const polar = (R0) => (t, r) => [Math.sin(t) * r, R0 - Math.cos(t) * r];
 export function sector(k, P, key, r0, r1, t0, t1, a, b, n, edges = true) { // a:[ybot,ytop] at r0, b at r1
@@ -21,7 +22,7 @@ const mats = () => ({
   board: mat('concrete', '#e9e8e4'), piece: mat('wood', '#8f6848'), chair: mat('wood', '#c9a578'), oak: mat('oak', '#b98a56'),
 });
 
-export function buildGallery() {
+export async function buildGallery() {
   reseed(21); const fx = new Fx(), M = mats(), k = new Kit(M, fx), S = 11.43, R0 = 121, P = polar(R0), st = .0439, T = (i) => -.588 + st * i, t0 = T(0) - .008, t1 = T(24) + .006;
   sector(k, P, 'tile', 118.4, 139.6, t0, t1, [-.32, -.02], [-.32, -.02], 72);
   // gallery roof slab, parapet
@@ -63,7 +64,7 @@ export function buildGallery() {
   for (const [i, j, p] of [[0, 0, 'rook'], [1, 1, 'pawn'], [3, 1, 'pawn'], [2, 0, 'bishop'], [4, 3, 'queen'], [6, 1, 'pawn'], [7, 0, 'rook'], [3, 6, 'bishop'], [5, 7, 'rook'], [2, 6, 'pawn'], [6, 6, 'pawn'], [4, 7, 'queen'], [1, 4, 'pawn']]) fx.p(p, bx + i + .5, .03, bz + j + .5);
   for (const [x, z, a] of [[-20, 26, 1.57], [-5, 28, -1.57], [-12, 34, 3.14]]) fx.p('bench', x, -.05, z, a); k.ramp([[-150, -2, -80], [150, -2, -80], [150, -2, 150], [-150, -2, 150]], [[-150, -.05, -80], [150, -.05, -80], [150, -.05, 150], [-150, -.05, 150]]); fx.grass = { y: -.05, rect: [-12, 26, 4.05, 4.05], ring: [121, 116.6, 139.7], c: '#7a8650' };
   fx.zone('Gallery street', 'A deep canopy to the south; the art meets the passer-by.', -90, 80, -20, 60, -1, 9); { const z = (n, t, a, b) => { const p = [P(T(a), 125.6), P(T(b), 125.6), P(T(a), 136.6), P(T(b), 136.6)]; fx.zone(n, t, Math.min(...p.map((q) => q[0])), Math.max(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[1])), -1, 4); }; z('Gallery 01', '100.56 m²', 0, 1.6); z('Bar', 'Open to the garden on one side, the canopy on the other.', 1.7, 4); for (let g = 4.1; g < 24; g += 1) z('Galleries', 'Fourteen in all, 62 to 200 m². Here they show the work of Oumaima Mounjid.', g, Math.min(24, g + 1)); } { const s = (n, g, r, yaw) => { const q = P(T(g), r); fx.spot(n, q[0], 0, q[1], yaw); }; s('Canopy', 13, 122.6, Math.PI * .52); s('Large gallery', 10.2, 129.2, -1.2); s('Gallery east', 19.6, 131, 2.2); s('Bar', 2.4, 130, 1.2); fx.spot('Chess lawn', -12, 0, 33, Math.PI); }
-  const root = new THREE.Group(); root.add(k.finish(), ground('grass', '#7a8650', 230, -.05));
+  const root = new THREE.Group(); root.add(await k.finishSoft(), ground('grass', '#7a8650', 230, -.05));
   const pal = [], tr = [], sh = [], fl = []; for (let i = 0; i < 26; i++) { const p = P(T(rnd() * 24), 141.5 + rnd() * 9); pal.push([p[0], p[1], 5 + rnd() * 6]); } for (let i = 0; i < 40; i++) { const p = P(T(-6 + i * .92), 158 + rnd() * 34); tr.push([p[0], p[1], 9 + rnd() * 6, 4 + rnd() * 2.4]); } tr.push([3, 26, 11, 6], [-34, 30, 10, 5.4], [32, 34, 12, 6], [-52, 50, 12, 6], [50, 56, 12, 6], [8, 60, 12, 6], [-20, 62, 11, 5]);
   for (let i = 0; i < 110; i++) { const p = P(T(rnd() * 24), 140.4 + rnd() * 9); sh.push([p[0], p[1], .6 + rnd() * .9]); } for (let i = 0; i < 46; i++) { const p = P(T(rnd() * 24), 116.2 + rnd() * 1.6); sh.push([p[0], p[1], .55 + rnd() * .8]); } for (const g of [7.4, 14.2]) for (let i = 0; i < 12; i++) { const p = P(T(g + rnd() * .3 - .15), 127 + rnd() * 9); sh.push([p[0], p[1], .7 + rnd() * .6]); }
   for (const [x, y] of [[650, 858], [956, 882], [1014, 775], [1100, 862], [1398, 830], [1514, 820]]) for (let i = 0; i < 95; i++) { const a = rnd() * 6.28, u = .55 + rnd() * .47, r = .28 + 4.75 * Math.pow(u, 2.1); fl.push([(x - 1019) / S + Math.cos(a) * r, R0 + (y - 2041) / S + Math.sin(a) * r, .5 + rnd() * .4, 4.1 * Math.pow(u, .62) + rnd() * .3 - .2]); }
@@ -82,7 +83,7 @@ export function buildGallery() {
 }
 
 export const UNITS = { 0: '57.10', 1: '58.55', 2: '58.30', 3: '58.10', 4: '57.90', 5: '57.76', 6: '57.62', 7: '57.53', 8: '57.46', 13: '49.93', 14: '50.04', 15: '50.42', 16: '50.34', 17: '50.46', 18: '50.41', 19: '50.38', 20: '50.05' };
-export function buildBoutiques() {
+export async function buildBoutiques() {
   reseed(33); const fx = new Fx(), M = mats(), C0 = 201, P = polar(C0), st = .02858, T = (i) => (i - 6.5) * st, Y = [182.1, 185.1, 194.8, 197.6, 205.9, 209.2, 218.8, 221];
   const root = new THREE.Group(), floors = [], units = [], t0 = T(0), t1 = T(13);
   const uMat = mat('concrete', '#e4ded2', { nopoche: true }); let num = 0;
@@ -111,7 +112,7 @@ export function buildBoutiques() {
     if (f) for (const [a, b] of patios) for (const [p, q] of [[[a, Y[3]], [b, Y[3]]], [[a, Y[4]], [b, Y[4]]], [[a, Y[3]], [a, Y[4]]], [[b, Y[3]], [b, Y[4]]]]) { if (p[0] === q[0] && a === 4.2) { for (const [s0, s1] of [[Y[3], 202.25], [203.55, Y[4]]]) { k.wall('glass', P(T(p[0]), s0), P(T(p[0]), s1), .03, y, y + 1.05, false); k.wall('wood', P(T(p[0]), s0), P(T(p[0]), s1), .08, y + 1.02, y + 1.1, false); } continue; } const n = p[0] === q[0] ? 1 : 6; for (let i = 0; i < n; i++) { const m = (u) => P(T(p[0] + (q[0] - p[0]) * u), p[1] + (q[1] - p[1]) * u); k.wall('glass', m(i / n), m((i + 1) / n), .03, y, y + 1.05, false); k.wall('wood', m(i / n), m((i + 1) / n), .08, y + 1.02, y + 1.1, false); } }
     if (!f) for (const [u, d] of [[4.35, 1], [8.65, -1]]) { const U2 = (e) => T(u + d * e), Q = (a, b, r) => [P(a, r), P(b, r), P(b, r + 1.2), P(a, r + 1.2)], up = .058 * 12; for (let i = 0; i < 24; i++) { const e = i < 12 ? i : 23 - i, q = Q(U2(e * .058), U2((e + 1) * .058), i < 12 ? 201 : 202.3), yy = .1646 * (i + 1); k.soft(() => { k.hexa('wood', q.map((p) => [p[0], yy - .05, p[1]]), q.map((p) => [p[0], yy, p[1]]), i % 2 === 0); }); } const rr = (a, b, r, y0, y1) => { const q = Q(U2(a), U2(b), r), h = [y0, y1, y1, y0]; k.ramp(q.map((p, i) => [p[0], h[i] - .25, p[1]]), q.map((p, i) => [p[0], h[i], p[1]])); }; rr(-.03, up, 201, 0, 1.975); rr(up, 0, 202.3, 1.975, 3.95); const L = [P(U2(up), 201), P(U2(up + .24), 201), P(U2(up + .24), 203.5), P(U2(up), 203.5)]; k.hexa('wood', L.map((p) => [p[0], 1.85, p[1]]), L.map((p) => [p[0], 1.975, p[1]])); const E = [P(U2(-.17), 202.3), P(U2(.001), 202.3), P(U2(.001), 203.5), P(U2(-.17), 203.5)]; k.hexa('wood', E.map((p) => [p[0], 3.83, p[1]]), E.map((p) => [p[0], 3.95, p[1]])); for (const r of [201.02, 203.48]) { const a = r < 202 ? [0, up, .95, 2.92] : [up, 0, 2.92, 4.9], p0 = P(U2(a[0]), r), p1 = P(U2(a[1]), r); k.beam('dark', [p0[0], a[2] - .95 + .0, p0[1]], [p1[0], a[3] - .95, p1[1]], .06, .28); k.hexa('glass', [p0, p1, p1, p0].map((p, i) => [p[0] + (i > 1 ? .02 : 0), (i === 0 || i === 3 ? a[2] : a[3]) - .85, p[1] + (i > 1 ? .02 : 0)]), [p0, p1, p1, p0].map((p, i) => [p[0] + (i > 1 ? .02 : 0), i === 0 || i === 3 ? a[2] : a[3], p[1] + (i > 1 ? .02 : 0)]), false); } }
     if (!f) for (const i of [0, 2, 4, 9, 11, 13]) for (const r of [Y[2] + 1.4, Y[4] + 1.6]) { const c = P(T(i), r); fx.lamp('panel', c[0], 3.55, c[1], 1.6, 8, -T(i)); fx.lamp('panel', c[0], 7.5, c[1], 1.6, 8, -T(i)); }
-    floors.push(k.finish()); root.add(floors[f]);
+    floors.push(await k.finishSoft()); root.add(floors[f]);
   }
   units.forEach((u) => floors[u.userData.floor].add(u));
   const k = new Kit(M, fx), R = (r0, r1, a, b, n) => sector(k, P, 'roof', r0, r1, T(a), T(b), [7.6, 7.9], [7.6, 7.9], n); // roof with five openings

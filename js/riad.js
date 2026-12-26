@@ -1,5 +1,6 @@
 // Riad, Meknes medina. Coordinates are taken from the 1:50 ground-floor plan (55 px per metre) and squared to the patio axes.
-import { THREE, V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture, airflow } from './kit.js?v=12';
+import * as THREE from 'three';
+import { V, Kit, mat, U, trees, shrubs, sheet, ground, rnd, reseed, texture, airflow } from './kit.js?v=12';
 import { Fx } from './props.js?v=12';
 const px = (x, y) => [((x - 810) * .902 - (y - 712) * .432) / 55, ((x - 810) * .432 + (y - 712) * .902) / 55];
 const Sh = THREE.Shape, Pa = THREE.Path;
@@ -9,7 +10,7 @@ function arch(c, w, y0, sp, P = Pa) { // pointed horseshoe
 function rectS(x0, x1, y0, y1) { const s = new Sh(); s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s; }
 function lattice() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#fff'; x.lineWidth = 9; for (const [a, b, d, e] of [[0, 0, 128, 128], [128, 0, 0, 128], [64, 0, 64, 128], [0, 64, 128, 64], [0, 0, 128, 0], [0, 0, 0, 128]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); } x.beginPath(); x.arc(64, 64, 34, 0, 7); x.stroke(); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 
-export function build() {
+export async function build() {
   reseed(5); const A = 'assets/', lat = lattice(), fx = new Fx();
   const M = {
     plaster: mat('plaster', '#d8ccb6', { nrm: 1.6 }), white: mat('plaster', '#d9cfbb', { nrm: 1.6 }), out: mat('stucco', '#b39a7a', { stain: .22 }), carved: mat('plain', '#e6dcc6', { tex: texture(A + 'mat-plaster.webp'), scale: 1.1, bumpTex: .05 }), green: mat('plain', '#8fb0a4', { tex: texture(A + 'mat-patterned.webp'), scale: .9, bumpTex: .01, roughness: .25 }),
@@ -109,7 +110,7 @@ export function build() {
   fx.art('riad-sketch', -13.2, 2.55, 3.68, 0, 1, .95, 'first sketch, pencil and watercolour'); fx.art('riad-ground', -11.05, 2.7, 7.2, -1, 0, 1.3, 'ground-floor plan'); fx.art('riad-sections', -8.4, 2.3, 5.33, 0, -1, .8, 'sections A-A and B-B'); fx.art('riad-elevations', -6.2, 2.3, 5.33, 0, -1, .95, 'elevations'); fx.art('riad-first', -8, 7.6, 5.34, 0, -1, .95, 'first-floor plan'); fx.art('riad-terrace', -6, 7.6, 5.34, 0, -1, .95, 'roof-terrace plan'); fx.art('riad-survey', -11.05, 2.7, 6.0, -1, 0, .8, 'survey of the existing house');
   const Z = (n, t, u0, u1, v0, v1, y0 = -1, y1 = 5.6) => fx.zone(n, t, u0, u1, v0, v1, y0, y1); Z('Zankat Jamaa Zitouna', 'A blind wall; only the entrance speaks.', -24, -19, -4, 20, -1, 9); Z('Porch', '10.53 m², under a mouqarnas ceiling.', -19, -15.6, 5, 10); Z('Lobby', '26.14 m², with reception.', -15.6, -10.9, 3.4, 10.2); Z('Passage', 'Three steps down to the patio.', -10.9, -4.1, 3.3, 5.4); Z('Patio', '45.63 m². The heart of the house.', -HU, HU, -HV, HV, -1, 5.6); Z('Reflecting pool', '8.91 m², coping at +0.18 m.', -6.4, -2.2, -1.3, 1.3); Z('Deluxe room 003', '28.44 m²', -6.6, 1.1, -9.8, -6.1); Z('Standard room 002', '27.99 m²', 1.1, 7, -9.8, -6.2); Z('Deluxe room 001', '29.32 m²', 4.3, 7.9, -3.8, 2.4); Z('Restaurant', '26.47 m², for guests of the hotel only.', -5.5, 4.3, 6.1, 10.2); Z('Spa', 'Hammam 6.03 m², sauna 4.32 m², massage room 7.39 m².', 4.3, 8.7, 2.4, 8.2); Z('Work space', '9.22 m²', -6.7, -4.3, -6.2, -1.7); Z('First-floor gallery', 'Rooms open onto it like balconies over a private square.', -HU, HU, -HV, HV, 5.6, 11.3); Z('Junior suite', 'A salon in the room.', -5.5, 4.3, 6.1, 10.2, 5.6, 11.3); Z('Roof terrace', '+11.57 m. The medina opens up at last.', -19, 10, -11, 14, 11.4, 30);
   fx.spot('Street', -21.6, 1.1, 7.6, 1.57); fx.spot('Lobby', -14.4, .77, 7.4, 1.2); fx.spot('Patio', .6, 0, 3.0, 3.3); fx.spot('Deluxe room', -.2, .2, -7.2, -1.9); fx.spot('Restaurant', -.2, .2, 7.0, -.9); fx.spot('Spa', 5.2, .2, 4.9, 1.0); fx.spot('First floor', -.6, 5.7, 4.7, 3.14); fx.spot('Junior suite', -.2, 5.7, 7.2, -.9); fx.spot('Roof', 2.4, 11.57, 4.6, 3.6);
-  const root = new THREE.Group(); root.add(k.finish());
+  const root = new THREE.Group(); root.add(await k.finishSoft());
   // carved window screens: real cut-outs in front of the light
   const gm = mat('wood', '#6b3d20', { alphaMap: lat, alphaTest: .5, nopoche: true }); const grid = ([p, d, w, y0, y1]) => { const g = new THREE.PlaneGeometry(w, y1 - y0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / .22, uv.getY(i) * (y1 - y0) / .22); for (const o of [0, .02]) { const m = new THREE.Mesh(g, gm); m.position.set(p[0] - d[1] * o, (y0 + y1) / 2, p[1] + d[0] * o); m.rotation.y = Math.atan2(-d[1], d[0]); m.castShadow = true; root.add(m); } };
   M._grids.forEach(grid); grid([M._front[0], M._front[1], 1.7, 8, 10.4]);

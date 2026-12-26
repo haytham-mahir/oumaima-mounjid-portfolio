@@ -40,11 +40,27 @@ const KIND = {
   lampglow: `em+=c*uLamp*GLOW;`, glass: '',
 };
 const ALIAS = { stucco: 'render', concrete: 'concrete', wood: 'wood', deck: 'deck', pave: 'pave', wetpave: 'pave', brick: 'brick', grass: 'grass', marble: 'marble', plaster: 'plaster', oak: 'oak', terrazzo: 'terrazzo', terracotta: 'terracotta', fabric: 'fabric', leather: 'leather' };
-const TL = new THREE.TextureLoader(), sets = {};
-// on phones surfaces start as a flat tone and the textures follow once the first picture is up
-const wait = []; let flow = false; const pull = (f) => { flow ? f() : wait.push(f); }; export const startTextures = () => { flow = true; wait.splice(0).forEach((f) => f()); };
-const late = (u, k) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = k === 'a' ? '#bbbbbb' : '#8080c0'; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.needsUpdate = true; pull(() => { const i = new Image(); i.onload = () => { t.dispose(); t.source = new THREE.Source(i); t.needsUpdate = true; }; i.src = u; }); return t; };
-const texset = (n) => sets[n] ||= ['a', 'n'].map((k) => { const t = PHONE ? late(`tex/m/${n}_${k}.webp`, k) : TL.load(`tex/${n}_${k}.webp`); if (k === 'a') t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = PHONE ? 3 : 8; return t; });
+// ---------- loading without stutter ----------
+// long jobs hand the page back every few milliseconds; `pace.ms` is how long one slice may take
+export const pace = { ms: 24, next: () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }) };
+let t0_ = performance.now();
+export const br = () => { if (performance.now() - t0_ < pace.ms) return; const s = seed; return pace.next().then(() => { t0_ = performance.now(); seed = s; }); };
+export const slice = () => { t0_ = performance.now(); };
+// pictures are decoded off the main thread and handed to the graphics card one per frame by `feed`
+const sets = {}, jobs = [], wait = []; let flow = false; const pull = (f) => { flow ? f() : wait.push(f); };
+export const startTextures = () => { flow = true; wait.splice(0).forEach((f) => f()); };
+export const feed = (R, n = 1) => { while (n-- > 0 && jobs.length) jobs.shift()(R); return jobs.length; };
+export const upload = (f) => { jobs.push(f); };
+export const pending = new Set(); // pictures a scene needs before it is shown
+async function bitmap(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); const b = await r.blob(); try { return [await createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), false]; } catch (e) { const i = new Image(); i.src = URL.createObjectURL(b); await i.decode(); return [i, true]; } }
+export function picture(url, done, { tone, hold = true } = {}) {
+  const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); if (tone) { x.fillStyle = tone; x.fillRect(0, 0, 1, 1); } const t = new THREE.Texture(c); t.needsUpdate = true;
+  const p = bitmap(url).then(([i, flip]) => new Promise((ok) => { jobs.push((R) => { t.dispose(); t.source = new THREE.Source(i); t.flipY = flip; if (done) done(t); t.needsUpdate = true; try { R.initTexture(t); } catch (e) {} ok(); }); })).catch((e) => console.warn('[picture]', url, e.message));
+  if (hold) { pending.add(p); p.then(() => pending.delete(p)); } return t;
+}
+// surfaces start as a flat tone and their textures follow once the first picture is up
+const late = (u, k) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = k === 'a' ? '#bbbbbb' : '#8080c0'; x.fillRect(0, 0, 1, 1); const t = new THREE.Texture(c); t.needsUpdate = true; pull(() => bitmap(u).then(([i, flip]) => jobs.push((R) => { t.dispose(); t.source = new THREE.Source(i); t.flipY = flip; t.needsUpdate = true; try { R.initTexture(t); } catch (e) {} })).catch(() => {})); return t; };
+const texset = (n) => sets[n] ||= ['a', 'n'].map((k) => { const t = late(`tex/${PHONE ? 'm/' : ''}${n}_${k}.webp?v=14`, k); if (k === 'a') t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = PHONE ? 3 : 8; return t; });
 Object.assign(U, { mir: { value: 0 }, lamp: { value: 0 }, lampC: { value: C('#ffc890') }, vol: { value: 0 }, volS: { value: null }, volL: { value: null }, vMin: { value: new THREE.Vector3() }, vSize: { value: new THREE.Vector3(1, 1, 1) }, vInv: { value: new THREE.Matrix4() }, vCell: { value: .3 } });
 { const mk = () => { const t = new THREE.Data3DTexture(new Uint8Array([128, 128, 128, 128]), 1, 1, 1); t.needsUpdate = true; return t; }; U.volS.value = mk(); U.volL.value = mk(); }
 const GI = `
@@ -203,10 +219,12 @@ export class Kit {
   tube(key, pts, r, seg = 40, rs = 6, closed = false) {
     return this.add(key, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), closed), seg, r, rs, closed), false);
   }
+  // the same, a piece at a time
+  async finishSoft() { for (const k in this.g) { this.g[k] = [mergeGeometries(this.g[k])]; await br(); } return this.finish(); }
   finish() {
     for (const k in this.g) {
       if (!this.M[k]) throw new Error('no material ' + k);
-      const me = new THREE.Mesh(mergeGeometries(this.g[k]), this.M[k]); me.name = k;
+      const me = new THREE.Mesh(this.g[k].length === 1 ? this.g[k][0] : mergeGeometries(this.g[k]), this.M[k]); me.name = k;
       const tr = this.M[k].transparent; me.castShadow = !tr; me.receiveShadow = !tr; if (tr) me.renderOrder = 2; this.root.add(me);
     }
     if (this.lp.length) {
@@ -271,7 +289,7 @@ export function shrubs(list, color = '#3f6a35', type = 'big') { // [x,z,size,y?]
 }
 // ground plane that carries the original drawing while in ink, and becomes `m` once built
 export function sheet(url, w, h, cx, cz, rot = 0, y = .015) {
-  const t = new THREE.TextureLoader().load(pic(url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = picture(pic(url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.ShaderMaterial({
     uniforms: { t: { value: t }, uFill: U.fill, uInk: U.ink, uPaper: U.paper, uDraw: U.draw }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -283,7 +301,7 @@ export function sheet(url, w, h, cx, cz, rot = 0, y = .015) {
 export function ground(kind, color, r = 260, y = -.03) {
   const g = new THREE.CircleGeometry(r, 48); g.rotateX(-Math.PI / 2); const p = new THREE.Mesh(g, mat(kind, color, { nopoche: true, clippingPlanes: null })); p.position.y = y; p.receiveShadow = true; p.name = 'ground'; return p;
 }
-export const texture = (u) => { const t = new THREE.TextureLoader().load(pic(u)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; return t; };
+export const texture = (u) => { const t = picture(pic(u)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 8; return t; };
 
 // ---------- moving air: fine streaks that follow a path, cool blue to warm ----------
 // paths: [{ p: [[x,y,z] x2..6], n: streaks, sp: spread m, h: [heat at start, heat at end], v: speed }]
@@ -336,7 +354,7 @@ export function makeSky() {
   });
   const s = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), m); s.frustumCulled = false; s.renderOrder = -10; s.raycast = () => {}; return s;
 }
-export { THREE, V };
+export { V };
 
 // ---- real blades of grass, a patch that follows the camera
 export function makeGrass({ y = 0, c = '#6f7f45', rect = [0, 0, 31.2, 31.2], ring = [0, 0, 0] } = {}) {

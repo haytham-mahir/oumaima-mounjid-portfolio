@@ -1,5 +1,6 @@
 // First-person body: gravity, solid walls and stairs, doors, seats, things to carry, a working lift.
-import { THREE, U } from './kit.js?v=12';
+import * as THREE from 'three';
+import { U } from './kit.js?v=12';
 import { MeshBVH } from '../vendor/three-mesh-bvh.js';
 import { place, swing } from './props.js?v=12';
 const R = .25, TALL = 1.74, EYE = 1.62, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (x, a, b) => Math.max(a, Math.min(b, x));

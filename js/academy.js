@@ -1,8 +1,9 @@
 // Royal Military Academy, Meknes. Rebuilt from the competition renders: the drawings are not in the portfolio, so every size here is read from the pictures.
-import { THREE, V, Kit, mat, U, trees, shrubs, ground, rnd, reseed, airflow, treeline, PHONE } from './kit.js?v=12';
+import * as THREE from 'three';
+import { V, Kit, mat, U, trees, shrubs, ground, rnd, reseed, airflow, treeline, PHONE, br } from './kit.js?v=12';
 import { Fx } from './props.js?v=12';
 const Y = [0, 3.9, 7.3, 10.7, 14.1], L = 60, D = 14, vec = (x, y) => new THREE.Vector2(x, y);
-export function buildAcademy() {
+export async function buildAcademy() {
   reseed(17); const fx = new Fx();
   const M = {
     white: mat('render', '#e9e4d9', { stain: .13 }), ochre: mat('render', '#b08456', { stain: .15 }), ochre2: mat('render', '#a97444', { stain: .12 }), int: mat('plaster', '#e9e2d5'), ceil: mat('plaster', '#f0ece3'), brick: mat('brick', '#6b4236', { stain: .1 }), dbrick: mat('brick', '#4b2f28', { stain: .08 }), lat: mat('claustra', '#54352b'), conc: mat('concrete', '#a5a29b', { stain: .16 }), stone: mat('concrete', '#8f887c', { stain: .1 }), roof: mat('concrete', '#c9c5ba', { stain: .1 }), floor: mat('terrazzo', '#cdbfa9'), tile: mat('terracotta', '#a9795a'),
@@ -50,8 +51,8 @@ export function buildAcademy() {
     }
     return ks;
   };
-  const B = bar(P3[0], true, 0); B.forEach((k, i) => { const g = new THREE.Group(); g.add(k.finish()); root.add(g); floors.push(g); });
-  const S = [bar(P3[1], false, 1)[0], bar(P3[2], false, 2)[0]].map((k) => { const g = k.finish(); root.add(g); return g; });
+  const B = bar(P3[0], true, 0); for (const k of B) { const g = new THREE.Group(); g.add(await k.finishSoft()); root.add(g); floors.push(g); }
+  const S = []; for (const i of [1, 2]) { const g = await bar(P3[i], false, i)[0].finishSoft(); root.add(g); S.push(g); await br(); }
   // ---- staff building: brick against fair-faced concrete, a glazed stair slot, fins over the offices
   const k = new Kit(M, fx), I = (x, z) => [x, z]; { const x0 = -30, z0 = 40, bx = (key, a, b, c, d, e, f, g = true) => k.box(key, x0 + a, x0 + b, c, d, z0 + e, z0 + f, g);
     bx('dbrick', 0, 6.4, 0, 13.4, -.5, 12); bx('brick', 9.6, 24, 0, 3.6, 0, 12); bx('conc', 6.4, 9.6, 9.8, 11.6, .1, 12); bx('conc', 9.6, 24, 3.6, 4.4, 0, 12); bx('conc', 9.6, 10.8, 4.4, 11.6, 0, 12); bx('conc', 22.6, 24, 4.4, 11.6, 0, 12); bx('conc', 10.8, 22.6, 7.5, 8.2, 0, 12); bx('conc', 10.8, 22.6, 11, 11.6, 0, 12); bx('int', 10.8, 22.6, 4.4, 11, 5.2, 5.4, false); bx('conc', 6.4, 24, 11.6, 11.8, 0, 12);
@@ -73,7 +74,7 @@ export function buildAcademy() {
   const post = (x, z) => { k.soft(() => { k.cyl('iron', x, z, .11, .07, 0, .7, 10, false); k.cyl('iron', x, z, .045, .035, .7, 3.5, 10, false); k.cyl('iron', x, z, .09, .16, 3.5, 3.6, 8, false); k.cyl('lamp', x, z, .11, .17, 3.6, 4.02, 6, false); k.cyl('iron', x, z, .22, .03, 4.02, 4.26, 6, false); }); k.ramp([[-.1, -.1], [.1, -.1], [.1, .1], [-.1, .1]].map(([a, b]) => [x + a, 0, z + b]), [[-.1, -.1], [.1, -.1], [.1, .1], [-.1, .1]].map(([a, b]) => [x + a, 3, z + b])); fx.lamp(null, x, 3.8, z, 9, 15, 0, 0); };
   for (const [x, z] of [[-13, 14], [13, 14], [-13, -14], [13, -14], [-29, 6], [29, 6], [-29, -22], [29, -22], [0, -34], [-22, 32], [16, 33], [-3, 33], [30, 32], [-46, -47], [-60, -47], [-38, 52]]) post(x, z);
   for (const [x, z, a] of [[-20, 23.2, 0], [20, 23.2, 0], [-20.8, -6, 1.571], [20.8, -6, -1.571], [-15, -24, 0], [15, -24, 0], [6, 35, Math.PI], [24, 36.8, Math.PI]]) fx.p('bench', x, 0, z, a);
-  root.add(k.finish()); root.add(trees(tr, '#5f7038', 1), shrubs(sh, '#4a6636', 'small'));
+  root.add(await k.finishSoft()); root.add(trees(tr, '#5f7038', 1), shrubs(sh, '#4a6636', 'small'));
   const far = []; for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, r = 92 + rnd() * 50; far.push([Math.cos(a) * r, Math.sin(a) * r, 8 + rnd() * 5, 3.2 + rnd() * 1.8]); } root.add(trees(far, '#52633a', .6), treeline(214, 15, '#5a6448', 0));
   // ---- ground: rain-wet paving that mirrors the buildings standing on it
   const pl = new THREE.PlaneGeometry(172, 156); pl.rotateX(-Math.PI / 2); const wet = new THREE.Mesh(pl, mat('wetpave', '#8b8174', { nopoche: true, clippingPlanes: null, transparent: !PHONE, tile: 2.4 })); wet.position.set(0, 0, 4); wet.receiveShadow = true; wet.renderOrder = 1; wet.name = 'ground'; root.add(wet);
